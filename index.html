@@ -6903,6 +6903,8 @@
         --glass: rgba(255, 255, 255, 0.55);
         --radius: 18px;
         --radius-avatar: 12px;
+        /* 头像框相对头像边缘向外扩的距离（px），由设置页「框外扩距离」写入覆盖 */
+        --frame-spread: 12px;
  
         /* ===== 预留：桌面图标主题（可在设置里切换） ===== */
         --icon-radius: 20px; /* 图标底圆角：大圆角/直角/圆形 */
@@ -7053,6 +7055,74 @@
       }
       .row-arrow {
         color: var(--text-sub);
+      }
+      .store-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .store-card {
+        background: var(--card, rgba(255, 255, 255, 0.7));
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px 10px;
+      }
+      .store-card:active { background: var(--primary-light); }
+      .store-card .store-name {
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--primary-dark);
+        text-align: center;
+      }
+      .store-empty {
+        padding: 30px 16px;
+        text-align: center;
+        color: var(--text-sub);
+        font-size: 13px;
+      }
+
+      /* ---------- 头像框 / 气泡专区卡片 ---------- */
+      .zone-tip {
+        font-size: 12.5px;
+        color: var(--text-sub);
+        line-height: 1.5;
+        padding: 2px 4px 12px;
+      }
+      .zone-card {
+        background: var(--card, rgba(255, 255, 255, 0.7));
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px 10px;
+      }
+      .zone-card .zone-name {
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--primary-dark);
+        text-align: center;
+      }
+      .zone-card .zone-name .zone-check { color: var(--primary); font-weight: 700; margin-left: 4px; }
+      .zone-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+      .zone-chip {
+        border: 1px solid var(--line);
+        background: var(--card, rgba(255, 255, 255, 0.8));
+        color: var(--text-main);
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 12.5px;
+        cursor: pointer;
+        outline: none;
+      }
+      .zone-chip.active {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
       }
  
       /* 通用按钮 */
@@ -7235,6 +7305,7 @@
         -webkit-backdrop-filter: blur(18px);
         border-bottom: 1px solid var(--line);
         flex-shrink: 0;
+        position: relative;
       }
       .chat-header .h-back {
         font-size: 22px;
@@ -7386,6 +7457,7 @@
       .chat-input-bar {
         display: flex;
         align-items: center;
+        flex-wrap: nowrap;
         gap: 10px;
         padding: 12px 14px;
         background: var(--glass);
@@ -7410,6 +7482,7 @@
       }
       .input-box {
         flex: 1;
+        min-width: 0;
         border: none;
         background: rgba(255, 255, 255, 0.75);
         border-radius: 22px;
@@ -7438,6 +7511,12 @@
       .icon-btn:active,
       .send-btn:active {
         opacity: 0.85;
+      }
+      /* 窄屏手机：收紧间距与按钮尺寸，保证发送键不被挤出屏幕 */
+      @media (max-width: 380px) {
+        .chat-input-bar { gap: 8px; padding: 10px 10px; }
+        .icon-btn, .send-btn { width: 34px; height: 34px; font-size: 15px; }
+        .input-box { padding: 10px 12px; font-size: 14px; border-radius: 19px; }
       }
       .hidden-file {
         display: none;
@@ -8541,6 +8620,7 @@
         line-height: 1;
       }
       .profile-eye:hover { opacity: 0.9; }
+      .profile-eye svg { width: 18px; height: 18px; display: block; }
       #screen-profile.pull-out .profile-eye {
         background: transparent;
         color: #fff;
@@ -8653,17 +8733,20 @@
       body[data-icon-theme="square"] .desktop-icon .icon { border-radius: 6px; }
       body[data-icon-theme="circle"] .desktop-icon .icon { border-radius: 50%; }
  
-      /* 聊天气泡风格：柔雾圆角（默认）/ 利落小角 / 描边风 */
-      body[data-bubble-theme="sharp"] .bubble { border-radius: 6px; }
-      body[data-bubble-theme="outline"] .bubble {
+      /* 聊天气泡风格：柔雾圆角（默认）/ 利落小角 / 描边风；已挂专区专属气泡图的行不受风格背景/边框压制（专区图优先）。
+         对方皮肤按行类 has-skin-bubble 排除，我方皮肤按 body[data-skin-bubble-me] 标识排除。 */
+      body[data-bubble-theme="sharp"] .msg-row:not(.self):not(.has-skin-bubble) .bubble,
+      body[data-bubble-theme="sharp"][data-skin-bubble-me="0"] .msg-row.self .bubble { border-radius: 6px; }
+      body[data-bubble-theme="outline"] .msg-row:not(.self):not(.has-skin-bubble) .bubble,
+      body[data-bubble-theme="outline"][data-skin-bubble-me="0"] .msg-row.self .bubble {
         background: transparent !important;
         border: 1.5px solid var(--primary) !important;
         box-shadow: none;
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
       }
-      /* 描边风下我方气泡不再白字，否则透明底看不见 */
-      body[data-bubble-theme="outline"] .msg-row.self .bubble {
+      /* 描边风下我方气泡不再白字，否则透明底看不见；皮肤图气泡保留我方字色 */
+      body[data-bubble-theme="outline"][data-skin-bubble-me="0"] .msg-row.self .bubble {
         color: var(--primary);
       }
  
@@ -8695,7 +8778,7 @@
       .mc-avatar::after {
         content: "";
         position: absolute;
-        inset: -12px;
+        inset: calc(var(--frame-spread, 12px) * -1);
         border-radius: 50%;
         background-position: center;
         background-size: contain;
@@ -8718,10 +8801,7 @@
       /* 会话列表 / 聚合朋友圈：框由每张卡内联的 --skin-frame-them 决定（按角色隔离，不跟全局） */
       .mc-avatar::after,
       .moment-avatar:not(.mine)::after { background-image: var(--skin-frame-them, none); }
-      /* 各尺寸外扩量：大头像多扩一点，聊天小头像收窄避免顶边，会话列表居中 */
-      .msg-avatar::after { inset: -9px; }
-      .profile-big-avatar::after { inset: -16px; }
-      .mc-avatar::after { inset: -10px; }
+      /* 各尺寸统一使用 --frame-spread 控制外扩距离；大头像靠更大的框素材本身撑开 */
       .profile-big-avatar { overflow: visible; }
       .profile-big-avatar img { border-radius: 50%; }
 
@@ -8744,7 +8824,7 @@
       body.has-skin-frame .mc-avatar::before {
         content: "";
         position: absolute;
-        inset: -15px;
+        inset: calc((var(--frame-spread, 12px) + 3px) * -1);
         border-radius: 50%;
         background: radial-gradient(circle, rgba(142, 111, 176, 0.16) 60%, rgba(142, 111, 176, 0) 74%);
         filter: blur(6px);
@@ -8776,6 +8856,19 @@
         box-shadow: none;
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
+      }
+      .msg-row:not(.self).has-skin-bubble .bubble {
+        background-color: transparent;
+        border-color: transparent;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+      /* 自设气泡：横向留白略加宽，避免文字贴到 SVG 描边 */
+      body[data-skin-bubble-me="1"] .msg-row.self .bubble,
+      body[data-skin-bubble-them="1"] .msg-row:not(.self) .bubble,
+      .msg-row.has-skin-bubble .bubble {
+        padding: 10px 16px;
       }
  
       /* ---------- 自设桌面图标：图片铺满图标底 ---------- */
@@ -9209,7 +9302,7 @@
             <div class="profile-name-row">
               <span class="name-wrap">
                 <span class="profile-big-name" id="cardName">角色</span>
-                <button type="button" class="profile-eye" id="eyeToggle" title="预览名片完整背景">👁</button>
+                <button type="button" class="profile-eye" id="eyeToggle" title="预览名片完整背景"><svg viewBox="0 0 64 64" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 32 Q32 13 56 32 Q32 51 8 32 Z"/><circle cx="32" cy="32" r="7"/></svg></button>
               </span>
             </div>
             <div class="profile-sign" id="cardSign"></div>
@@ -9310,6 +9403,18 @@
           <div class="nav-right"></div>
         </header>
         <div class="screen-body">
+          <div class="card field">
+            <label>角色名字体色</label>
+            <div class="color-row">
+              <input type="color" id="chatNameColor" />
+              <button type="button" class="mini-btn ghost" id="chatNameColorClear">默认</button>
+            </div>
+            <label>签名字体色</label>
+            <div class="color-row">
+              <input type="color" id="chatSignColor" />
+              <button type="button" class="mini-btn ghost" id="chatSignColorClear">默认</button>
+            </div>
+          </div>
           <div class="field">
             <textarea id="memoryInput" placeholder="写下要它一直记住的事…"></textarea>
             <button class="btn" id="memoryAdd">加入记忆</button>
@@ -9568,8 +9673,8 @@
               <div class="bg-ops"><span style="font-size:12px;color:var(--text-sub)">待接入</span></div>
             </div>
             <input type="file" class="hidden-file" id="skinFrameFile" accept="image/*" />
-            <input type="file" class="hidden-file" id="skinBubbleThemFile" accept="image/*" />
-            <input type="file" class="hidden-file" id="skinBubbleMeFile" accept="image/*" />
+            <input type="file" class="hidden-file" id="skinBubbleThemFile" accept="image/*,.svg" />
+            <input type="file" class="hidden-file" id="skinBubbleMeFile" accept="image/*,.svg" />
             <input type="file" class="hidden-file" id="skinIconFile" accept="image/*" />
           </div>
           <!-- 背景图设置：锁屏 / 主页 / 聊天三屏可各自换一张图，可选不传 -->
@@ -9652,6 +9757,18 @@
           <div class="nav-right"></div>
         </header>
         <div class="screen-body">
+          <div class="row-btn card" data-go="frameZone">
+            <span class="row-text"><span class="row-label">头像框专区</span></span>
+            <span class="row-arrow">›</span>
+          </div>
+          <div class="row-btn card" data-go="bubbleZone">
+            <span class="row-text"><span class="row-label">聊天气泡专区</span></span>
+            <span class="row-arrow">›</span>
+          </div>
+          <div class="row-btn card" data-go="themeStore">
+            <span class="row-text"><span class="row-label">主题</span></span>
+            <span class="row-arrow">›</span>
+          </div>
           <div class="row-btn card" data-go="themeChat">
             <span class="row-text"><span class="row-label">聊天主题</span></span>
             <span class="row-arrow">›</span>
@@ -9664,6 +9781,47 @@
             <span class="row-text"><span class="row-label">布局</span></span>
             <span class="row-arrow">›</span>
           </div>
+        </div>
+      </section>
+
+      <!-- ========== 主题商店（内置预设成套主题，点选套用） ========== -->
+      <section class="screen" id="screen-themeStore">
+        <header class="nav-bar">
+          <div class="nav-back" data-go="themeHub">‹</div>
+          <div class="nav-title">主题</div>
+          <div class="nav-right"></div>
+        </header>
+        <div class="screen-body">
+          <div class="store-grid" id="themeStoreList"></div>
+          <div class="store-empty" id="themeStoreEmpty" style="display:none">暂无预设主题，可在仓库 assets/themes/ 里添加主题包。</div>
+        </div>
+      </section>
+
+      <!-- ========== 头像框专区：全部可用框，每件可选择套到 我 / 某个联系人 ========== -->
+      <section class="screen" id="screen-frameZone">
+        <header class="nav-bar">
+          <div class="nav-back" data-go="themeHub">‹</div>
+          <div class="nav-title">头像框专区</div>
+          <div class="nav-right"></div>
+        </header>
+        <div class="screen-body">
+          <div class="zone-tip">点下方标签勾选套给「我」或多个联系人，再点一次取消；同一对象后勾的素材覆盖前一张。</div>
+          <div class="store-grid" id="frameZoneList"></div>
+          <div class="store-empty" id="frameZoneEmpty" style="display:none">暂无可选头像框，可在聊天主题里上传，或套用整套主题。</div>
+        </div>
+      </section>
+
+      <!-- ========== 聊天气泡专区：全部可用气泡，每件可选择套到 我 / 某个联系人 ========== -->
+      <section class="screen" id="screen-bubbleZone">
+        <header class="nav-bar">
+          <div class="nav-back" data-go="themeHub">‹</div>
+          <div class="nav-title">聊天气泡专区</div>
+          <div class="nav-right"></div>
+        </header>
+        <div class="screen-body">
+          <div class="zone-tip">点下方标签勾选套给「我」或多个联系人，再点一次取消；同一对象后勾的素材覆盖前一张。</div>
+          <div class="store-grid" id="bubbleZoneList"></div>
+          <div class="store-empty" id="bubbleZoneEmpty" style="display:none">暂无可选气泡，可在聊天主题里上传，或套用整套主题。</div>
         </div>
       </section>
 
@@ -9699,6 +9857,11 @@
               <option value="gold">金环</option>
               <option value="double">双层</option>
             </select>
+            <label>头像框外扩距离（px，框离头像边缘多远；0 = 紧贴）</label>
+            <div class="bg-row particle-row">
+              <input type="range" id="setFrameSpread" min="0" max="40" step="1" style="flex:1" />
+              <span id="frameSpreadVal">12px</span>
+            </div>
           </div>
           <button class="btn gold" id="saveThemeChat" style="margin-top:14px">保存当前设置</button>
         </div>
@@ -10036,6 +10199,8 @@
           iconTheme: "rounded",
           bubbleTheme: "soft",
           avatarFrame: "none",
+          // 头像框相对头像边缘向外扩的距离（px），0 = 紧贴头像边缘
+          frameSpread: 12,
           bgMask: 0,
           // 漂浮粒子：none/snow/petal/feather/star；颜色 random/white/pink/blue/gold/purple/custom
           particle: "snow",
@@ -10096,6 +10261,7 @@
           chatBg: "", // 这个角色专属的聊天背景（空则用设置里的全局聊天背景）
           chatBlur: null, // 这个角色聊天背景的模糊度（null = 跟随全局毛玻璃；0~0.9 为单独覆盖）
           frameThem: "", // 这个角色专属的自设头像框（TA 的框，dataURL；空 = 用默认款式）
+          bubbleThem: "", // 这个角色专属的自设气泡（TA 的气泡，dataURL；空 = 用全局 TA 气泡 / 默认气泡）
           signature: "", // 这个角色的名片签名（空 = 跟随桌面底部小字）
           statusText: "", // 聊天页头部“在线”位置的小字（空 = 用默认那句）
           messages: [],
@@ -10126,6 +10292,8 @@
       });
       if (typeof settings.bgMask !== "number" || isNaN(settings.bgMask))
         settings.bgMask = DEFAULTS.settings.bgMask;
+      if (!(+settings.frameSpread >= 0 && +settings.frameSpread <= 60))
+        settings.frameSpread = DEFAULTS.settings.frameSpread;
       if (typeof settings.myAvatar !== "string") settings.myAvatar = "";
  
       // 皮肤字段归一化：旧存档没有就补空，图标表保证是对象
@@ -10167,6 +10335,7 @@
         if (typeof r.aboutBg !== "string") r.aboutBg = "";
         if (typeof r.chatBg !== "string") r.chatBg = "";
         if (typeof r.frameThem !== "string") r.frameThem = "";
+        if (typeof r.bubbleThem !== "string") r.bubbleThem = "";
         if (typeof r.signature !== "string") r.signature = "";
         if (typeof r.chatBlur !== "number" && r.chatBlur !== null) r.chatBlur = null;
       });
@@ -10225,13 +10394,16 @@
           },
           profile: renderProfile,
           about: renderAbout,
-          memory: renderMemory,
+          memory: () => { renderMemory(); if (typeof fillChatColorPickers === "function") fillChatColorPickers(); },
           world: renderWorld,
           persona: fillPersonaForm,
           settings: fillSettings,
           themeChat: fillSettings,
           themeHome: fillSettings,
           layout: fillSettings,
+          themeStore: loadThemeStore,
+          frameZone: () => renderZone("frame"),
+          bubbleZone: () => renderZone("bubble"),
         };
         if (REFRESH[id]) REFRESH[id]();
         if (id === "about") startDanmaku(); else stopDanmaku();
@@ -10401,6 +10573,15 @@
         const row = document.createElement("div");
         row.className = "msg-row" + (m.self ? " self" : "");
         row.dataset.idx = idx;
+        // TA 的气泡：优先这个角色专属气泡，其次全局 TA 气泡；挂了就去掉默认气泡底/描边
+        if (!m.self) {
+          const role = currentRole();
+          const rb = (role && role.bubbleThem) || settings.skins.bubbleThem || "";
+          if (rb) {
+            row.style.setProperty("--skin-bubble-them", `url("${rb}")`);
+            row.classList.add("has-skin-bubble");
+          }
+        }
         let bubble;
         if (m.type === "image") {
           bubble = `<div class="bubble bubble-img"><img src="${m.content}" alt="图片"></div>`;
@@ -10866,8 +11047,40 @@
         showToast("已发到朋友圈");
       });
  
-      // 右上角三点 → 记忆管理页
+      // 聊天页右上角 ⋯：直接进入完整记忆页；角色名 / 签名分开设色在记忆页内
+      function fillChatColorPickers() {
+        const role = currentRole();
+        const np = $("chatNameColor"), sp = $("chatSignColor");
+        if (np) np.value = role.nameColor || "#332b3d";
+        if (sp) sp.value = role.signColor || "#8b7e99";
+      }
       $("moreBtn").addEventListener("click", () => showScreen("memory"));
+      $("chatNameColor").addEventListener("input", () => {
+        const role = currentRole();
+        role.nameColor = $("chatNameColor").value;
+        $("chatName").style.color = role.nameColor;
+        persistAll();
+      });
+      $("chatNameColorClear").addEventListener("click", () => {
+        const role = currentRole();
+        delete role.nameColor;
+        $("chatName").style.color = "";
+        $("chatNameColor").value = "#332b3d";
+        persistAll();
+      });
+      $("chatSignColor").addEventListener("input", () => {
+        const role = currentRole();
+        role.signColor = $("chatSignColor").value;
+        $("chatStatus").style.color = role.signColor;
+        persistAll();
+      });
+      $("chatSignColorClear").addEventListener("click", () => {
+        const role = currentRole();
+        delete role.signColor;
+        $("chatStatus").style.color = "";
+        $("chatSignColor").value = "#8b7e99";
+        persistAll();
+      });
  
       /* ==================================================================
    八、点头像资料面板
@@ -11503,9 +11716,11 @@
       // 名片里换头像
       if ($("cardAvatarPick")) $("cardAvatarPick").addEventListener("click", () => $("cardAvatarFile").click());
       /* ---------- 名片背景全屏预览：左下角小眼睛切换，按所选动画隐藏 UI 露出背景 ---------- */
+      const EYE_OPEN_SVG = `<svg viewBox="0 0 64 64" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 32 Q32 13 56 32 Q32 51 8 32 Z"/><circle cx="32" cy="32" r="7"/></svg>`;
+      const EYE_CLOSED_SVG = `<svg viewBox="0 0 64 64" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 32 Q32 13 56 32 Q32 51 8 32 Z"/><circle cx="32" cy="32" r="7"/><path d="M16 16 L48 48"/></svg>`;
       function syncEyeIcon() {
         const out = $("screen-profile").classList.contains("pull-out");
-        $("eyeToggle").innerHTML = out ? "🙈" : "👁";
+        $("eyeToggle").innerHTML = out ? EYE_CLOSED_SVG : EYE_OPEN_SVG;
       }
       function openCardBgPreview() {
         const role = currentRole();
@@ -12339,6 +12554,7 @@ $("cardAvatarFile").addEventListener("change", () => {
             if (Array.isArray(obj.notes)) notes = obj.notes;
             roles.forEach((r) => {
               if (typeof r.frameThem !== "string") r.frameThem = "";
+        if (typeof r.bubbleThem !== "string") r.bubbleThem = "";
             });
             if (obj.period) {
               period = Object.assign({}, DEFAULTS.period, obj.period);
@@ -12437,6 +12653,9 @@ $("cardAvatarFile").addEventListener("change", () => {
         root.setProperty("--icon-bg", `rgba(255, 255, 255, ${op})`);
         // 图标边框开关：可去掉描边
         root.setProperty("--icon-border", settings.iconBorder === false ? "none" : "1px solid var(--line)");
+        // 头像框外扩距离：0~60px，写入 --frame-spread，框 ::after 的 inset 跟随
+        const spread = Math.max(0, Math.min(60, +settings.frameSpread || 0));
+        root.setProperty("--frame-spread", `${spread}px`);
         // 锁屏文字色：空则跟随主题
         if (settings.lockTextColor) root.setProperty("--lock-text", settings.lockTextColor);
         else root.removeProperty("--lock-text");
@@ -12472,8 +12691,9 @@ $("cardAvatarFile").addEventListener("change", () => {
       // TA 的框：存在当前角色上，切角色 / 上传清除后都要重刷这张变量
       function applyFrameThem() {
         const root = document.documentElement.style;
+        const sk = settings.skins || {};
         const role = currentRole();
-        const url = (role && role.frameThem) || "";
+        const url = (role && role.frameThem) || sk.frameThem || "";
         if (url) root.setProperty("--skin-frame-them", `url("${url}")`);
         else root.removeProperty("--skin-frame-them");
         syncSkinFrameFlag();
@@ -12482,7 +12702,7 @@ $("cardAvatarFile").addEventListener("change", () => {
       function syncSkinFrameFlag() {
         const sk = settings.skins || {};
         const role = currentRole();
-        const anyFrame = !!(sk.frameMe || (role && role.frameThem));
+        const anyFrame = !!(sk.frameMe || sk.frameThem || (role && role.frameThem));
         document.body.classList.toggle("has-skin-frame", anyFrame);
       }
       /* ---------- 背景图：锁屏 / 主页 / 聊天三屏可各自换图，叠一层半透明雾紫遮罩保证文字可读 ---------- */
@@ -12725,6 +12945,8 @@ $("cardAvatarFile").addEventListener("change", () => {
         $("setTextColorMe").value = settings.textColorMe || "#ffffff";
         $("setTextColorThem").value = settings.textColorThem || "#332b3d";
         $("setAvatarFrame").value = settings.avatarFrame;
+        $("setFrameSpread").value = String(settings.frameSpread == null ? 12 : settings.frameSpread);
+        $("frameSpreadVal").textContent = `${settings.frameSpread == null ? 12 : settings.frameSpread}px`;
         $("setTapFx").value = settings.tapFx;
         $("tapFxImgRow").style.display = settings.tapFx === "image" ? "flex" : "none";
         $("setBgMask").value = settings.bgMask;
@@ -12755,6 +12977,20 @@ $("cardAvatarFile").addEventListener("change", () => {
       });
       /* ---------- 自设皮肤上传（留口子的实际入口）：保留透明通道，缩到够用的尺寸再存 ---------- */
       function readSkinImage(file, maxW, cb) {
+        // SVG 矢量图：直接读源码存 svg dataURL，不经过 canvas 栅格化，保留任意缩放不失真
+        const isSvg = file.type === "image/svg+xml" || /\.svg$/i.test(file.name || "");
+        if (isSvg) {
+          const tr = new FileReader();
+          tr.onload = () => {
+            const text = String(tr.result || "");
+            if (!text) return cb("");
+            const encoded = encodeURIComponent(text).replace(/"/g, "%22").replace(/'/g, "%27");
+            cb(`data:image/svg+xml;charset=utf-8,${encoded}`);
+          };
+          tr.onerror = () => cb("");
+          tr.readAsText(file);
+          return;
+        }
         const reader = new FileReader();
         reader.onload = () => {
           const img = new Image();
@@ -12852,6 +13088,12 @@ $("cardAvatarFile").addEventListener("change", () => {
         $("iconBgOpacityVal").textContent = Math.round(settings.iconBgOpacity * 100) + "%";
         applyTheme();
       });
+      // 头像框外扩距离：滑杆即时预览
+      $("setFrameSpread").addEventListener("input", () => {
+        settings.frameSpread = Math.max(0, Math.min(60, +$("setFrameSpread").value || 0));
+        $("frameSpreadVal").textContent = `${settings.frameSpread}px`;
+        applyTheme();
+      });
       // 图标边框开关：即时预览
       $("setIconBorder").addEventListener("change", () => {
         settings.iconBorder = $("setIconBorder").checked;
@@ -12878,6 +13120,8 @@ $("cardAvatarFile").addEventListener("change", () => {
         settings.textColorMe = $("setTextColorMe").value;
         settings.textColorThem = $("setTextColorThem").value;
         settings.avatarFrame = $("setAvatarFrame").value;
+        settings.frameSpread = Math.max(0, Math.min(60, +$("setFrameSpread").value || 0));
+        settings.tapFx = $("setTapFx").value;
         persistAll(); applyTheme(); refreshAll();
         showToast("✓ 聊天主题已保存");
       });
@@ -12960,9 +13204,12 @@ $("cardAvatarFile").addEventListener("change", () => {
         showToast("已清除自定义粒子图");
       });
 
-      // 点击特效：选「自定义图片」时展开传图行
+      // 点击特效：选「自定义图片」时展开传图行；切换即落盘并即时生效
       $("setTapFx").addEventListener("change", () => {
-        $("tapFxImgRow").style.display = $("setTapFx").value === "image" ? "flex" : "none";
+        const v = $("setTapFx").value;
+        settings.tapFx = v;
+        $("tapFxImgRow").style.display = v === "image" ? "flex" : "none";
+        persistAll();
       });
       // 气泡文字色：取色即存并即时套用；恢复默认清空该侧颜色
       $("setTextColorMe").addEventListener("input", () => {
@@ -13066,6 +13313,7 @@ $("cardAvatarFile").addEventListener("change", () => {
         settings.textColorMe = $("setTextColorMe").value;
         settings.textColorThem = $("setTextColorThem").value;
         settings.avatarFrame = $("setAvatarFrame").value;
+        settings.frameSpread = Math.max(0, Math.min(60, +$("setFrameSpread").value || 0));
         settings.tapFx = $("setTapFx").value;
         settings.bgMask = Math.max(0, Math.min(0.9, +$("setBgMask").value || 0));
         settings.particle = $("setParticle").value;
@@ -13102,6 +13350,9 @@ $("cardAvatarFile").addEventListener("change", () => {
         const fallback = (role.name || "?").slice(0, 1);
         $("chatName").textContent = role.name;
         $("chatStatus").textContent = role.statusText || DEFAULT_STATUS_TEXT;
+        $("chatName").style.color = role.nameColor || "";
+        $("chatStatus").style.color = role.signColor || "";
+        if (typeof fillChatColorPickers === "function") fillChatColorPickers();
         $("panelName").textContent = role.name;
         setAvatarEl($("panelAvatar"), role.avatar, fallback);
         setAvatarEl($("panelZoom"), role.avatar, fallback);
@@ -13161,30 +13412,31 @@ $("cardAvatarFile").addEventListener("change", () => {
    默认素材：同目录 assets/ 下的图片作为兜底；App 内手动上传的图优先。
    背景/框/气泡缺图由浏览器静默忽略；头像与特效图先预加载，存在才套用，避免裂图。
 ================================================================== */
-      // CSS 背景 / 头像框 / 气泡：缺图静默忽略
-      const DEFAULT_BG = {
-        "skins.frameMe": "assets/frame/me.png",
-        "skins.frameThem": "assets/frame/them.png",
-        "skins.bubbleMe": "assets/bubble/me.png",
-        "skins.bubbleThem": "assets/bubble/them.png",
-        "bg.lock": "assets/background/lock.jpg",
-        "bg.home": "assets/background/home.jpg",
-        "bg.chat": "assets/background/chat.jpg",
-        "bg.messages": "assets/background/messages.jpg",
+      // 各类默认素材的“文件名主干”，扩展名自动在 png/jpg/jpeg/webp 里探测
+      const ASSET_EXTS = ["png", "jpg", "jpeg", "webp"];
+      const DEFAULT_BG_STEMS = {
+        "skins.frameMe": "assets/frame/me",
+        "skins.frameThem": "assets/frame/them",
+        "skins.bubbleMe": "assets/bubble/me",
+        "skins.bubbleThem": "assets/bubble/them",
+        "bg.lock": "assets/background/lock",
+        "bg.home": "assets/background/home",
+        "bg.chat": "assets/background/chat",
+        "bg.messages": "assets/background/messages",
       };
-      // <img> 头像 / 特效图：需预加载确认存在
-      const DEFAULT_IMG = {
-        myAvatar: "assets/avatar/me.png",
-        tapFxImg: "assets/fx/tap.png",
-        particleImg: "assets/fx/particle.png",
+      const DEFAULT_IMG_STEMS = {
+        myAvatar: "assets/avatar/me",
+        tapFxImg: "assets/fx/tap",
+        particleImg: "assets/fx/particle",
       };
       // 每个角色一个文件夹：assets/roles/<角色名>/
-      const ROLE_ASSETS = {
-        avatar: "avatar.png",
-        frameThem: "frame.png",
-        cardBg: "card-bg.jpg",
-        aboutBg: "about-bg.jpg",
-        chatBg: "chat-bg.jpg",
+      const ROLE_STEMS = {
+        avatar: "avatar",
+        frameThem: "frame",
+        bubbleThem: "bubble",
+        cardBg: "card-bg",
+        aboutBg: "about-bg",
+        chatBg: "chat-bg",
       };
       function _assetGet(o, p) { return p.split(".").reduce((a, k) => (a == null ? a : a[k]), o); }
       function _assetSet(o, p, v) { const ks = p.split("."); let a = o; for (let i = 0; i < ks.length - 1; i++) a = a[ks[i]]; a[ks[ks.length - 1]] = v; }
@@ -13196,24 +13448,246 @@ $("cardAvatarFile").addEventListener("change", () => {
           im.src = url;
         });
       }
+      // 按主干依次探测各扩展名，返回第一个存在的完整路径；都没有返回空串
+      async function pickAsset(stem) {
+        for (const ext of ASSET_EXTS) {
+          const url = stem + "." + ext;
+          if (await _imgExists(url)) return url;
+        }
+        return "";
+      }
       async function applyDefaultAssets() {
-        Object.entries(DEFAULT_BG).forEach(([p, url]) => { if (!_assetGet(settings, p)) _assetSet(settings, p, url); });
-        await Promise.all(Object.entries(DEFAULT_IMG).map(async ([p, url]) => {
-          if (!_assetGet(settings, p) && await _imgExists(url)) _assetSet(settings, p, url);
+        await Promise.all(Object.entries(DEFAULT_BG_STEMS).map(async ([p, stem]) => {
+          if (_assetGet(settings, p)) return;
+          const url = await pickAsset(stem);
+          if (url) _assetSet(settings, p, url);
         }));
-        roles.forEach((r) => {
-          const dir = "assets/roles/" + encodeURIComponent(r.name || "") + "/";
-          if (!r.frameThem) r.frameThem = dir + ROLE_ASSETS.frameThem;
-          if (!r.cardBg) r.cardBg = dir + ROLE_ASSETS.cardBg;
-          if (!r.aboutBg) r.aboutBg = dir + ROLE_ASSETS.aboutBg;
-          if (!r.chatBg) r.chatBg = dir + ROLE_ASSETS.chatBg;
-        });
+        await Promise.all(Object.entries(DEFAULT_IMG_STEMS).map(async ([p, stem]) => {
+          if (_assetGet(settings, p)) return;
+          const url = await pickAsset(stem);
+          if (url) _assetSet(settings, p, url);
+        }));
         await Promise.all(roles.map(async (r) => {
           const dir = "assets/roles/" + encodeURIComponent(r.name || "") + "/";
-          if (!r.avatar && await _imgExists(dir + ROLE_ASSETS.avatar)) r.avatar = dir + ROLE_ASSETS.avatar;
+          await Promise.all(Object.entries(ROLE_STEMS).map(async ([field, stem]) => {
+            if (r[field]) return;
+            const url = await pickAsset(dir + stem);
+            if (url) r[field] = url;
+          }));
+        }));
+        // 桌面图标皮肤：assets/icons/<图标go>，扩展名自动探测
+        await Promise.all(DESKTOP_ICONS.map(async (it) => {
+          if (settings.skins.icons[it.go]) return;
+          const url = await pickAsset("assets/icons/" + it.go);
+          if (url) settings.skins.icons[it.go] = url;
         }));
       }
-      applyDefaultAssets().then(() => refreshAll());
+      applyDefaultAssets().then(() => { refreshAll(); renderDesktop(); ensurePacks(); });
+
+      /* ==================================================================
+   主题商店：读取 assets/themes/themes.json 里的预设主题包，点选整套套用
+================================================================== */
+      const BUILTIN_PACKS = [
+        {
+                "id": "pink-dream",
+                "name": "粉雾甜心",
+                "preview": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%20width%3D%22400%22%20height%3D%22300%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22pg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fdeef5%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f6d3e6%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23pg)%22%2F%3E%0A%20%20%3Cg%20transform%3D%22translate(60%2C75)%20scale(0.625)%22%3E%3Crect%20x%3D%2212%22%20y%3D%2216%22%20width%3D%2240%22%20height%3D%2226%22%20rx%3D%2210%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M24%2042%20L20%2050%20L32%2042%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fg%3E%0A%20%20%3Cg%20transform%3D%22translate(180%2C75)%20scale(0.625)%22%3E%3Crect%20x%3D%2214%22%20y%3D%2218%22%20width%3D%2236%22%20height%3D%2228%22%20rx%3D%226%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2228%22%20r%3D%223%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M18%2042%20L28%2032%20L36%2040%20L42%2034%20L46%2042%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fg%3E%0A%20%20%3Cg%20transform%3D%22translate(300%2C75)%20scale(0.625)%22%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2244%22%20rx%3D%226%22%20ry%3D%226%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M30%2044%20V20%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M30%2020%20Q40%2024%2040%2032%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fg%3E%0A%20%20%3Cg%20transform%3D%22translate(60%2C175)%20scale(0.625)%22%3E%3Cpath%20d%3D%22M18%2046%20L20%2040%20L38%2022%20L44%2028%20L26%2046%20Z%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M36%2024%20L40%2028%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fg%3E%0A%20%20%3Cg%20transform%3D%22translate(180%2C175)%20scale(0.625)%22%3E%3Cpath%20d%3D%22M32%2016%20L37%2027%20L49%2028%20L40%2036%20L43%2048%20L32%2041%20L21%2048%20L24%2036%20L15%2028%20L27%2027%20Z%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fg%3E%0A%20%20%3Cg%20transform%3D%22translate(300%2C175)%20scale(0.625)%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2216%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2232%22%20rx%3D%228%22%20ry%3D%2216%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M16%2032%20H48%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fg%3E%0A%3C%2Fsvg%3E",
+                "files": {
+                        "frameMe": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2253%22%20fill%3D%22none%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%225%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2245%22%20fill%3D%22none%22%20stroke%3D%22%23f7c8dd%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22112.0%22%20cy%3D%2260.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22105.0%22%20cy%3D%2286.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2286.0%22%20cy%3D%22105.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2260.0%22%20cy%3D%22112.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2234.0%22%20cy%3D%22105.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2215.0%22%20cy%3D%2286.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%228.0%22%20cy%3D%2260.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2215.0%22%20cy%3D%2234.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2234.0%22%20cy%3D%2215.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2260.0%22%20cy%3D%228.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2286.0%22%20cy%3D%2215.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22105.0%22%20cy%3D%2234.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%3C%2Fsvg%3E",
+                        "frameThem": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2253%22%20fill%3D%22none%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%225%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2245%22%20fill%3D%22none%22%20stroke%3D%22%23f7c8dd%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%225%205%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22112.0%22%20cy%3D%2260.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22105.0%22%20cy%3D%2286.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2286.0%22%20cy%3D%22105.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2260.0%22%20cy%3D%22112.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2234.0%22%20cy%3D%22105.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2215.0%22%20cy%3D%2286.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%228.0%22%20cy%3D%2260.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2215.0%22%20cy%3D%2234.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2234.0%22%20cy%3D%2215.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2260.0%22%20cy%3D%228.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2286.0%22%20cy%3D%2215.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22105.0%22%20cy%3D%2234.0%22%20r%3D%222.6%22%20fill%3D%22%23f2a9c9%22%2F%3E%0A%3C%2Fsvg%3E",
+                        "bubbleMe": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20120%22%20width%3D%22200%22%20height%3D%22120%22%3E%0A%20%20%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%22196%22%20height%3D%22116%22%20rx%3D%2226%22%20fill%3D%22%23e88bb8%22%20stroke%3D%22%23cf6f9f%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M178%2084%20L197%20104%20L174%20100%20Z%22%20fill%3D%22%23e88bb8%22%20stroke%3D%22%23cf6f9f%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E",
+                        "bubbleThem": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20120%22%20width%3D%22200%22%20height%3D%22120%22%3E%0A%20%20%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%22196%22%20height%3D%22116%22%20rx%3D%2226%22%20fill%3D%22%23ffe3ee%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M22%2084%20L3%20104%20L26%20100%20Z%22%20fill%3D%22%23ffe3ee%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E",
+                        "bgLock": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20375%20667%22%20width%3D%22375%22%20height%3D%22667%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fdeef5%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f6d3e6%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22375%22%20height%3D%22667%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2270%22%20cy%3D%22150%22%20r%3D%2290%22%20fill%3D%22%23f7c8dd%22%20opacity%3D%220.35%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22430%22%20r%3D%22120%22%20fill%3D%22%23f7c8dd%22%20opacity%3D%220.3%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22120%22%20cy%3D%22580%22%20r%3D%2270%22%20fill%3D%22%23f7c8dd%22%20opacity%3D%220.25%22%2F%3E%0A%3C%2Fsvg%3E",
+                        "bgHome": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20375%20667%22%20width%3D%22375%22%20height%3D%22667%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fdeef5%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f6d3e6%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22375%22%20height%3D%22667%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2270%22%20cy%3D%22150%22%20r%3D%2290%22%20fill%3D%22%23f7c8dd%22%20opacity%3D%220.35%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22430%22%20r%3D%22120%22%20fill%3D%22%23f7c8dd%22%20opacity%3D%220.3%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22120%22%20cy%3D%22580%22%20r%3D%2270%22%20fill%3D%22%23f7c8dd%22%20opacity%3D%220.25%22%2F%3E%0A%3C%2Fsvg%3E",
+                        "bgChat": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20375%20667%22%20width%3D%22375%22%20height%3D%22667%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fdeef5%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f6d3e6%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22375%22%20height%3D%22667%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2270%22%20cy%3D%22150%22%20r%3D%2290%22%20fill%3D%22%23f7c8dd%22%20opacity%3D%220.35%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22430%22%20r%3D%22120%22%20fill%3D%22%23f7c8dd%22%20opacity%3D%220.3%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22120%22%20cy%3D%22580%22%20r%3D%2270%22%20fill%3D%22%23f7c8dd%22%20opacity%3D%220.25%22%2F%3E%0A%3C%2Fsvg%3E",
+                        "bgMessages": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20375%20667%22%20width%3D%22375%22%20height%3D%22667%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fdeef5%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f6d3e6%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22375%22%20height%3D%22667%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2270%22%20cy%3D%22150%22%20r%3D%2290%22%20fill%3D%22%23f7c8dd%22%20opacity%3D%220.35%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22430%22%20r%3D%22120%22%20fill%3D%22%23f7c8dd%22%20opacity%3D%220.3%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22120%22%20cy%3D%22580%22%20r%3D%2270%22%20fill%3D%22%23f7c8dd%22%20opacity%3D%220.25%22%2F%3E%0A%3C%2Fsvg%3E",
+                        "icons": {
+                                "messages": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Crect%20x%3D%2212%22%20y%3D%2216%22%20width%3D%2240%22%20height%3D%2226%22%20rx%3D%2210%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M24%2042%20L20%2050%20L32%2042%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E",
+                                "gallery": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Crect%20x%3D%2214%22%20y%3D%2218%22%20width%3D%2236%22%20height%3D%2228%22%20rx%3D%226%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2228%22%20r%3D%223%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M18%2042%20L28%2032%20L36%2040%20L42%2034%20L46%2042%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E",
+                                "music": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2244%22%20rx%3D%226%22%20ry%3D%226%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M30%2044%20V20%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M30%2020%20Q40%2024%2040%2032%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E",
+                                "notes": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Cpath%20d%3D%22M18%2046%20L20%2040%20L38%2022%20L44%2028%20L26%2046%20Z%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M36%2024%20L40%2028%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E",
+                                "persona": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Cpath%20d%3D%22M32%2016%20L37%2027%20L49%2028%20L40%2036%20L43%2048%20L32%2041%20L21%2048%20L24%2036%20L15%2028%20L27%2027%20Z%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E",
+                                "world": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2216%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2232%22%20rx%3D%228%22%20ry%3D%2216%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M16%2032%20H48%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E",
+                                "themeHub": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Cpath%20d%3D%22M18%2024%20H46%20M18%2032%20H46%20M18%2040%20H46%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2224%22%20r%3D%223%22%20fill%3D%22%23e88bb8%22%2F%3E%3Ccircle%20cx%3D%2238%22%20cy%3D%2232%22%20r%3D%223%22%20fill%3D%22%23e88bb8%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2240%22%20r%3D%223%22%20fill%3D%22%23e88bb8%22%2F%3E%3C%2Fsvg%3E",
+                                "api": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Cpath%20d%3D%22M16%2024%20H44%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M38%2018%20L44%2024%20L38%2030%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M48%2040%20H20%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M26%2034%20L20%2040%20L26%2046%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E",
+                                "backup": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Cpath%20d%3D%22M32%2016%20V38%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M26%2032%20L32%2038%20L38%2032%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M16%2044%20H48%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E",
+                                "settings": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2215%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%226%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M32%2017%20V21%20M32%2043%20V47%20M17%2032%20H21%20M43%2032%20H47%20M21%2021%20L24%2024%20M43%2021%20L40%2024%20M21%2043%20L24%2040%20M43%2043%20L40%2040%22%20stroke%3D%22%23e88bb8%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E"
+                        }
+                }
+        },
+        {
+                "id": "blue-star",
+                "name": "冰蓝星辰",
+                "preview": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%20width%3D%22400%22%20height%3D%22300%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22pg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23eef6ff%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23cfe6f7%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22url(%23pg)%22%2F%3E%0A%20%20%3Cg%20transform%3D%22translate(60%2C75)%20scale(0.625)%22%3E%3Crect%20x%3D%2212%22%20y%3D%2216%22%20width%3D%2240%22%20height%3D%2226%22%20rx%3D%2210%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M24%2042%20L20%2050%20L32%2042%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fg%3E%0A%20%20%3Cg%20transform%3D%22translate(180%2C75)%20scale(0.625)%22%3E%3Crect%20x%3D%2214%22%20y%3D%2218%22%20width%3D%2236%22%20height%3D%2228%22%20rx%3D%226%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2228%22%20r%3D%223%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M18%2042%20L28%2032%20L36%2040%20L42%2034%20L46%2042%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fg%3E%0A%20%20%3Cg%20transform%3D%22translate(300%2C75)%20scale(0.625)%22%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2244%22%20rx%3D%226%22%20ry%3D%226%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M30%2044%20V20%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M30%2020%20Q40%2024%2040%2032%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fg%3E%0A%20%20%3Cg%20transform%3D%22translate(60%2C175)%20scale(0.625)%22%3E%3Cpath%20d%3D%22M18%2046%20L20%2040%20L38%2022%20L44%2028%20L26%2046%20Z%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M36%2024%20L40%2028%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fg%3E%0A%20%20%3Cg%20transform%3D%22translate(180%2C175)%20scale(0.625)%22%3E%3Cpath%20d%3D%22M32%2016%20L37%2027%20L49%2028%20L40%2036%20L43%2048%20L32%2041%20L21%2048%20L24%2036%20L15%2028%20L27%2027%20Z%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fg%3E%0A%20%20%3Cg%20transform%3D%22translate(300%2C175)%20scale(0.625)%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2216%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2232%22%20rx%3D%228%22%20ry%3D%2216%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M16%2032%20H48%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fg%3E%0A%3C%2Fsvg%3E",
+                "files": {
+                        "frameMe": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2253%22%20fill%3D%22none%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%225%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2245%22%20fill%3D%22none%22%20stroke%3D%22%23bfe0f5%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22112.0%22%20cy%3D%2260.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22105.0%22%20cy%3D%2286.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2286.0%22%20cy%3D%22105.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2260.0%22%20cy%3D%22112.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2234.0%22%20cy%3D%22105.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2215.0%22%20cy%3D%2286.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%228.0%22%20cy%3D%2260.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2215.0%22%20cy%3D%2234.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2234.0%22%20cy%3D%2215.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2260.0%22%20cy%3D%228.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2286.0%22%20cy%3D%2215.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22105.0%22%20cy%3D%2234.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%3C%2Fsvg%3E",
+                        "frameThem": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%20width%3D%22120%22%20height%3D%22120%22%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2253%22%20fill%3D%22none%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%225%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2245%22%20fill%3D%22none%22%20stroke%3D%22%23bfe0f5%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%225%205%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22112.0%22%20cy%3D%2260.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22105.0%22%20cy%3D%2286.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2286.0%22%20cy%3D%22105.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2260.0%22%20cy%3D%22112.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2234.0%22%20cy%3D%22105.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2215.0%22%20cy%3D%2286.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%228.0%22%20cy%3D%2260.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2215.0%22%20cy%3D%2234.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2234.0%22%20cy%3D%2215.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2260.0%22%20cy%3D%228.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2286.0%22%20cy%3D%2215.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22105.0%22%20cy%3D%2234.0%22%20r%3D%222.6%22%20fill%3D%22%239cc8ec%22%2F%3E%0A%3C%2Fsvg%3E",
+                        "bubbleMe": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20120%22%20width%3D%22200%22%20height%3D%22120%22%3E%0A%20%20%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%22196%22%20height%3D%22116%22%20rx%3D%2226%22%20fill%3D%22%236fa8dc%22%20stroke%3D%22%234f8cc4%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M178%2084%20L197%20104%20L174%20100%20Z%22%20fill%3D%22%236fa8dc%22%20stroke%3D%22%234f8cc4%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E",
+                        "bubbleThem": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20120%22%20width%3D%22200%22%20height%3D%22120%22%3E%0A%20%20%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%22196%22%20height%3D%22116%22%20rx%3D%2226%22%20fill%3D%22%23e3f1fc%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M22%2084%20L3%20104%20L26%20100%20Z%22%20fill%3D%22%23e3f1fc%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E",
+                        "bgLock": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20375%20667%22%20width%3D%22375%22%20height%3D%22667%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23eef6ff%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23cfe6f7%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22375%22%20height%3D%22667%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2270%22%20cy%3D%22150%22%20r%3D%2290%22%20fill%3D%22%23bfe0f5%22%20opacity%3D%220.35%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22430%22%20r%3D%22120%22%20fill%3D%22%23bfe0f5%22%20opacity%3D%220.3%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22120%22%20cy%3D%22580%22%20r%3D%2270%22%20fill%3D%22%23bfe0f5%22%20opacity%3D%220.25%22%2F%3E%0A%3C%2Fsvg%3E",
+                        "bgHome": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20375%20667%22%20width%3D%22375%22%20height%3D%22667%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23eef6ff%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23cfe6f7%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22375%22%20height%3D%22667%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2270%22%20cy%3D%22150%22%20r%3D%2290%22%20fill%3D%22%23bfe0f5%22%20opacity%3D%220.35%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22430%22%20r%3D%22120%22%20fill%3D%22%23bfe0f5%22%20opacity%3D%220.3%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22120%22%20cy%3D%22580%22%20r%3D%2270%22%20fill%3D%22%23bfe0f5%22%20opacity%3D%220.25%22%2F%3E%0A%3C%2Fsvg%3E",
+                        "bgChat": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20375%20667%22%20width%3D%22375%22%20height%3D%22667%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23eef6ff%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23cfe6f7%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22375%22%20height%3D%22667%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2270%22%20cy%3D%22150%22%20r%3D%2290%22%20fill%3D%22%23bfe0f5%22%20opacity%3D%220.35%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22430%22%20r%3D%22120%22%20fill%3D%22%23bfe0f5%22%20opacity%3D%220.3%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22120%22%20cy%3D%22580%22%20r%3D%2270%22%20fill%3D%22%23bfe0f5%22%20opacity%3D%220.25%22%2F%3E%0A%3C%2Fsvg%3E",
+                        "bgMessages": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20375%20667%22%20width%3D%22375%22%20height%3D%22667%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23eef6ff%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23cfe6f7%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22375%22%20height%3D%22667%22%20fill%3D%22url(%23g)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%2270%22%20cy%3D%22150%22%20r%3D%2290%22%20fill%3D%22%23bfe0f5%22%20opacity%3D%220.35%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22430%22%20r%3D%22120%22%20fill%3D%22%23bfe0f5%22%20opacity%3D%220.3%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22120%22%20cy%3D%22580%22%20r%3D%2270%22%20fill%3D%22%23bfe0f5%22%20opacity%3D%220.25%22%2F%3E%0A%3C%2Fsvg%3E",
+                        "icons": {
+                                "messages": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Crect%20x%3D%2212%22%20y%3D%2216%22%20width%3D%2240%22%20height%3D%2226%22%20rx%3D%2210%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M24%2042%20L20%2050%20L32%2042%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E",
+                                "gallery": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Crect%20x%3D%2214%22%20y%3D%2218%22%20width%3D%2236%22%20height%3D%2228%22%20rx%3D%226%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2228%22%20r%3D%223%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M18%2042%20L28%2032%20L36%2040%20L42%2034%20L46%2042%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E",
+                                "music": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2244%22%20rx%3D%226%22%20ry%3D%226%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M30%2044%20V20%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M30%2020%20Q40%2024%2040%2032%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E",
+                                "notes": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Cpath%20d%3D%22M18%2046%20L20%2040%20L38%2022%20L44%2028%20L26%2046%20Z%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M36%2024%20L40%2028%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E",
+                                "persona": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Cpath%20d%3D%22M32%2016%20L37%2027%20L49%2028%20L40%2036%20L43%2048%20L32%2041%20L21%2048%20L24%2036%20L15%2028%20L27%2027%20Z%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E",
+                                "world": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2216%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2232%22%20rx%3D%228%22%20ry%3D%2216%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M16%2032%20H48%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E",
+                                "themeHub": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Cpath%20d%3D%22M18%2024%20H46%20M18%2032%20H46%20M18%2040%20H46%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2224%22%20r%3D%223%22%20fill%3D%22%236fa8dc%22%2F%3E%3Ccircle%20cx%3D%2238%22%20cy%3D%2232%22%20r%3D%223%22%20fill%3D%22%236fa8dc%22%2F%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2240%22%20r%3D%223%22%20fill%3D%22%236fa8dc%22%2F%3E%3C%2Fsvg%3E",
+                                "api": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Cpath%20d%3D%22M16%2024%20H44%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M38%2018%20L44%2024%20L38%2030%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M48%2040%20H20%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M26%2034%20L20%2040%20L26%2046%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E",
+                                "backup": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Cpath%20d%3D%22M32%2016%20V38%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M26%2032%20L32%2038%20L38%2032%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M16%2044%20H48%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E",
+                                "settings": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2264%22%20height%3D%2264%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2215%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%226%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M32%2017%20V21%20M32%2043%20V47%20M17%2032%20H21%20M43%2032%20H47%20M21%2021%20L24%2024%20M43%2021%20L40%2024%20M21%2043%20L24%2040%20M43%2043%20L40%2040%22%20stroke%3D%22%236fa8dc%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E"
+                        }
+                }
+        }
+];
+      let THEME_PACKS = [];
+      let packsLoaded = false;
+      async function ensurePacks() {
+        if (packsLoaded) return;
+        packsLoaded = true;
+        // 以内置主题为底；线上仓库 assets/themes/themes.json 若存在则按 id 覆盖、追加新主题
+        let packs = BUILTIN_PACKS.map((p) => JSON.parse(JSON.stringify(p)));
+        try {
+          const r = await fetch("assets/themes/themes.json", { cache: "force-cache" });
+          if (r.ok) {
+            const data = await r.json();
+            const repo = Array.isArray(data.packs) ? data.packs : [];
+            repo.forEach((rp) => {
+              const i = packs.findIndex((p) => p.id === rp.id);
+              if (i >= 0) packs[i] = rp; else packs.push(rp);
+            });
+          }
+        } catch (e) { /* file:// 读不到清单时只保留内置主题 */ }
+        THEME_PACKS = packs;
+      }
+      async function loadThemeStore() {
+        const list = $("themeStoreList"), empty = $("themeStoreEmpty");
+        await ensurePacks();
+        list.innerHTML = "";
+        if (!THEME_PACKS.length) { empty.style.display = "block"; return; }
+        empty.style.display = "none";
+        THEME_PACKS.forEach((pack, idx) => {
+          const card = document.createElement("div");
+          card.className = "store-card";
+          card.innerHTML = `<div class="store-name">${escapeHtml(pack.name || "未命名")}</div>`;
+          card.addEventListener("click", () => applyThemePack(idx));
+          list.appendChild(card);
+        });
+      }
+      function applyThemePack(idx) {
+        const pack = THEME_PACKS[idx];
+        if (!pack) return;
+        const f = pack.files || {};
+        // 主题只负责主界面（桌面）图标配色，头像框 / 气泡 / 背景分别在对应专区里套用
+        if (f.icons && typeof f.icons === "object") Object.assign(settings.skins.icons, f.icons);
+        persistAll(); applyTheme(); refreshAll(); renderDesktop();
+        showToast("✓ 已套用图标主题：" + (pack.name || ""));
+      }
+
+      /* ---------- 头像框 / 气泡专区：素材归集、套用对象选择 ---------- */
+      function zoneAllPacks() {
+        return THEME_PACKS.length ? THEME_PACKS : BUILTIN_PACKS;
+      }
+      function collectZoneAssets(kind) {
+        const assets = [];
+        const seen = new Set();
+        const push = (asset) => {
+          if (asset.url && !seen.has(asset.url)) { seen.add(asset.url); assets.push(asset); }
+        };
+        // 预设：每套合并成一张共享卡片；我方用 meUrl、联系人用 themUrl，下方支持多选套用
+        zoneAllPacks().forEach((pack) => {
+          const f = pack.files || {};
+          let meUrl = "", themUrl = "";
+          if (kind === "frame") { meUrl = f.frameMe || ""; themUrl = f.frameThem || ""; }
+          else { meUrl = f.bubbleMe || ""; themUrl = f.bubbleThem || ""; }
+          const url = meUrl || themUrl;
+          if (url) push({ name: `${pack.name || "预设"}·${kind === "frame" ? "头像框" : "气泡"}`, url, meUrl, themUrl, preset: true });
+        });
+        // 自定义：按 我 / 全局 TA / 角色 分开列出（单张素材，me/them 同图）
+        const sk = settings.skins || {};
+        if (kind === "frame") {
+          if (sk.frameMe) push({ name: "我的自定义框", url: sk.frameMe, meUrl: sk.frameMe, themUrl: sk.frameMe, preset: false, target: "me" });
+          if (sk.frameThem) push({ name: "全局 TA 自定义框", url: sk.frameThem, meUrl: sk.frameThem, themUrl: sk.frameThem, preset: false, globalThem: true });
+        } else {
+          if (sk.bubbleMe) push({ name: "我的自定义气泡", url: sk.bubbleMe, meUrl: sk.bubbleMe, themUrl: sk.bubbleMe, preset: false, target: "me" });
+          if (sk.bubbleThem) push({ name: "全局 TA 自定义气泡", url: sk.bubbleThem, meUrl: sk.bubbleThem, themUrl: sk.bubbleThem, preset: false, globalThem: true });
+        }
+        roles.forEach((r) => {
+          const url = kind === "frame" ? r.frameThem : r.bubbleThem;
+          if (url) push({ name: `${r.name || "角色"} 的自定义`, url, meUrl: url, themUrl: url, preset: false, target: r.id });
+        });
+        return assets;
+      }
+      function zoneTargetOptions() {
+        const opts = [{ value: "me", label: "我" }];
+        roles.forEach((r) => opts.push({ value: r.id, label: r.name || "角色" }));
+        return opts;
+      }
+      // 这张素材是否已套给指定对象（我方比对 meUrl，联系人比对 themUrl）
+      function assetSelected(kind, asset, target) {
+        const sk = settings.skins || {};
+        const meImg = asset.meUrl || asset.url, themImg = asset.themUrl || asset.url;
+        if (target === "me") return kind === "frame" ? sk.frameMe === meImg : sk.bubbleMe === meImg;
+        const r = roles.find((x) => x.id === target);
+        if (!r) return false;
+        return kind === "frame" ? r.frameThem === themImg : r.bubbleThem === themImg;
+      }
+      function zoneSelectedTargets(kind, asset) {
+        return zoneTargetOptions().filter((o) => assetSelected(kind, asset, o.value)).map((o) => o.value);
+      }
+      function setZoneField(kind, target, url) {
+        const sk = settings.skins || {};
+        if (target === "me") {
+          if (kind === "frame") sk.frameMe = url; else sk.bubbleMe = url;
+        } else {
+          const r = roles.find((x) => x.id === target);
+          if (!r) return;
+          if (kind === "frame") r.frameThem = url; else r.bubbleThem = url;
+        }
+      }
+      // 多选：勾选 / 取消某个对象；同一对象后勾的素材覆盖前一张（字段直接赋值）
+      function toggleZoneAsset(kind, asset, target, on) {
+        const img = target === "me" ? (asset.meUrl || asset.url) : (asset.themUrl || asset.url);
+        setZoneField(kind, target, on ? img : "");
+        persistAll();
+        applyTheme();
+        refreshAll();
+        renderDesktop();
+        renderZone(kind);
+        showToast(on ? "✓ 已套用" : "✓ 已取消");
+      }
+      function renderZone(kind) {
+        const listId = kind === "frame" ? "frameZoneList" : "bubbleZoneList";
+        const emptyId = kind === "frame" ? "frameZoneEmpty" : "bubbleZoneEmpty";
+        const list = $(listId);
+        if (!list) return;
+        const assets = collectZoneAssets(kind);
+        list.innerHTML = "";
+        const empty = $(emptyId);
+        if (empty) empty.style.display = assets.length ? "none" : "block";
+        assets.forEach((asset) => {
+          const selected = zoneSelectedTargets(kind, asset);
+          const checked = selected.length > 0;
+          const chips = zoneTargetOptions()
+            .map((o) => `<button type="button" class="zone-chip${selected.includes(o.value) ? " active" : ""}" data-target="${o.value}">${escapeHtml(o.label)}</button>`)
+            .join("");
+          const card = document.createElement("div");
+          card.className = "zone-card";
+          card.innerHTML = `
+            <div class="zone-name">${escapeHtml(asset.name)}${checked ? '<span class="zone-check">✓</span>' : ""}</div>
+            <div class="zone-chip-row">${chips}</div>`;
+          card.querySelectorAll(".zone-chip").forEach((chip) => {
+            chip.addEventListener("click", () => {
+              const on = !chip.classList.contains("active");
+              toggleZoneAsset(kind, asset, chip.dataset.target, on);
+            });
+          });
+          list.appendChild(card);
+        });
+      }
  
       /* ==================================================================
    二十二、漂浮粒子（白 + 紫，毛绒柔焦，大小随机）

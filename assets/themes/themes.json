@@ -1,0 +1,58 @@
+{
+  "packs": [
+    {
+      "id": "pink-dream",
+      "name": "粉雾甜心",
+      "preview": "assets/themes/pink-dream/preview.svg",
+      "files": {
+        "frameMe": "assets/themes/pink-dream/frame-me.svg",
+        "frameThem": "assets/themes/pink-dream/frame-them.svg",
+        "bubbleMe": "assets/themes/pink-dream/bubble-me.svg",
+        "bubbleThem": "assets/themes/pink-dream/bubble-them.svg",
+        "bgLock": "assets/themes/pink-dream/bg.svg",
+        "bgHome": "assets/themes/pink-dream/bg.svg",
+        "bgChat": "assets/themes/pink-dream/bg.svg",
+        "bgMessages": "assets/themes/pink-dream/bg.svg",
+        "icons": {
+          "messages": "assets/themes/pink-dream/icons/messages.svg",
+          "gallery": "assets/themes/pink-dream/icons/gallery.svg",
+          "music": "assets/themes/pink-dream/icons/music.svg",
+          "notes": "assets/themes/pink-dream/icons/notes.svg",
+          "persona": "assets/themes/pink-dream/icons/persona.svg",
+          "world": "assets/themes/pink-dream/icons/world.svg",
+          "themeHub": "assets/themes/pink-dream/icons/themeHub.svg",
+          "api": "assets/themes/pink-dream/icons/api.svg",
+          "backup": "assets/themes/pink-dream/icons/backup.svg",
+          "settings": "assets/themes/pink-dream/icons/settings.svg"
+        }
+      }
+    },
+    {
+      "id": "blue-star",
+      "name": "冰蓝星辰",
+      "preview": "assets/themes/blue-star/preview.svg",
+      "files": {
+        "frameMe": "assets/themes/blue-star/frame-me.svg",
+        "frameThem": "assets/themes/blue-star/frame-them.svg",
+        "bubbleMe": "assets/themes/blue-star/bubble-me.svg",
+        "bubbleThem": "assets/themes/blue-star/bubble-them.svg",
+        "bgLock": "assets/themes/blue-star/bg.svg",
+        "bgHome": "assets/themes/blue-star/bg.svg",
+        "bgChat": "assets/themes/blue-star/bg.svg",
+        "bgMessages": "assets/themes/blue-star/bg.svg",
+        "icons": {
+          "messages": "assets/themes/blue-star/icons/messages.svg",
+          "gallery": "assets/themes/blue-star/icons/gallery.svg",
+          "music": "assets/themes/blue-star/icons/music.svg",
+          "notes": "assets/themes/blue-star/icons/notes.svg",
+          "persona": "assets/themes/blue-star/icons/persona.svg",
+          "world": "assets/themes/blue-star/icons/world.svg",
+          "themeHub": "assets/themes/blue-star/icons/themeHub.svg",
+          "api": "assets/themes/blue-star/icons/api.svg",
+          "backup": "assets/themes/blue-star/icons/backup.svg",
+          "settings": "assets/themes/blue-star/icons/settings.svg"
+        }
+      }
+    }
+  ]
+}
