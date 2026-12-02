@@ -6899,12 +6899,19 @@
         --bubble-other: rgba(255, 255, 255, 0.7);
         --text-main: #332b3d;
         --text-sub: #8b7e99;
+        /* 需求约定的主题别名：图标/文字统一引用，跟随主题变量自适应 */
+        --text-primary: var(--text-main);
+        --accent-color: var(--primary);
         --line: #e7def1;
         --glass: rgba(255, 255, 255, 0.55);
         --radius: 18px;
         --radius-avatar: 12px;
         /* 头像框相对头像边缘向外扩的距离（px），由设置页「框外扩距离」写入覆盖 */
         --frame-spread: 12px;
+        /* 大头像框外扩距离：按小头像 46px→外扩 12px 的比例等比放大（框随头像放大相同倍数），
+           避免框比头像小、内孔套不住照片。116px（通话/资料面板）与 112px（名片）分别标定 */
+        --frame-spread-xl: 30px; /* 116px 大头像 */
+        --frame-spread-lg: 33px; /* 112px 大头像 */
  
         /* ===== 预留：桌面图标主题（可在设置里切换） ===== */
         --icon-radius: 20px; /* 图标底圆角：大圆角/直角/圆形 */
@@ -7632,7 +7639,28 @@
         display: flex;
         flex-direction: column;
         gap: 8px;
+        position: relative;
       }
+      /* 每条动态右上角的关闭叉号：user 动态删除自己的，char 动态选择不看 */
+      .moment-close {
+        position: absolute;
+        top: -2px;
+        right: -2px;
+        width: 26px;
+        height: 26px;
+        border: none;
+        border-radius: 50%;
+        background: rgba(60, 45, 80, 0.12);
+        color: var(--text-sub);
+        font-size: 16px;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 3;
+      }
+      .moment-close:active { background: var(--primary-light); }
       .moment-top {
         display: flex;
         align-items: center;
@@ -7661,11 +7689,65 @@
       .moment-text {
         font-size: 15px;
         line-height: 1.5;
+        color: var(--text-primary);
+      }
+      .moment-imgs {
+        display: grid;
+        gap: 8px;
+      }
+      .moment-imgs.single {
+        grid-template-columns: 1fr;
+      }
+      .moment-imgs.multi {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .moment-imgs.single .moment-img {
+        aspect-ratio: 3 / 4;
+        max-width: 78%;
       }
       .moment-img {
         width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
         border-radius: 14px;
         display: block;
+        cursor: pointer;
+      }
+      /* 发帖面板多图九宫格预览 */
+      .moment-post-preview {
+        margin-top: 8px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .post-img-cell {
+        position: relative;
+        aspect-ratio: 1;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .post-img-cell img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .post-img-del {
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(0, 0, 0, 0.55);
+        color: #fff;
+        font-size: 12px;
+        line-height: 1;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
       .like-btn {
         align-self: flex-start;
@@ -7676,6 +7758,64 @@
       .like-btn.liked {
         color: var(--gold);
       }
+      .moment-stats {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        font-size: 13px;
+        color: var(--primary);
+      }
+      .moment-stats .like-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+        background: none;
+        border: none;
+        padding: 0;
+        color: inherit;
+        font: inherit;
+      }
+      .moment-stats .like-btn.liked { color: var(--gold); }
+      .moment-stat { display: inline-flex; align-items: center; gap: 4px; }
+      .moment-stat svg, .like-btn svg { width: 16px; height: 16px; display: block; }
+      .moment-comments {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(120, 100, 140, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .moment-comment { display: flex; gap: 8px; align-items: flex-start; }
+      .reply-body { font-size: 13px; line-height: 1.5; }
+      .reply-name { color: var(--primary); font-weight: 600; margin-right: 6px; }
+      .reply-text { color: var(--text-main); }
+      .post-visible { margin: 10px 0; }
+      .post-visible-head { font-size: 13px; color: var(--text-sub); margin-bottom: 8px; }
+      .post-visible-list { display: flex; flex-wrap: wrap; gap: 8px; }
+      .visible-chip {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 7px 12px; border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.6);
+        font-size: 13px; color: var(--text-main);
+        cursor: pointer; user-select: none;
+      }
+      .visible-chip .vc-av {
+        width: 18px; height: 18px; border-radius: 50%;
+        background: var(--primary-light); color: #fff; font-size: 11px;
+        display: flex; align-items: center; justify-content: center; overflow: hidden;
+      }
+      .visible-chip .vc-av img { width: 100%; height: 100%; object-fit: cover; }
+      .visible-chip.on {
+        border-color: var(--primary);
+        background: var(--primary-light);
+        color: var(--primary);
+      }
+      .moment-text.center { text-align: center; }
  
       /* 消息页底部三栏：消息 ｜ ＋ ｜ 朋友圈 */
       .msg-tabs {
@@ -7757,20 +7897,145 @@
         height: 100%;
         object-fit: cover;
       }
-      .gallery-del {
+ 
+      /* ===== 朋友圈全屏沉浸大图预览 ===== */
+      .moment-viewer {
         position: absolute;
-        top: 4px;
-        right: 4px;
-        width: 24px;
-        height: 24px;
+        inset: 0;
+        z-index: 60;
+        background: rgba(0, 0, 0, 0.95);
+        display: none;
+        flex-direction: column;
+        color: #fff;
+      }
+      .moment-viewer.show { display: flex; }
+      .mv-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 18px 8px;
+        flex-shrink: 0;
+      }
+      .mv-icon-btn, .mv-round {
+        border: none;
+        background: transparent;
+        color: var(--text-primary, #fff);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .mv-icon-btn svg { width: 24px; height: 24px; }
+      .mv-count {
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        color: var(--text-primary, #fff);
+      }
+      .mv-top-spacer { width: 24px; }
+      .mv-track {
+        flex: 1;
+        display: flex;
+        overflow-x: hidden;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .mv-track::-webkit-scrollbar { display: none; }
+      .mv-slide {
+        flex: 0 0 100%;
+        scroll-snap-align: center;
+        scroll-snap-stop: always;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .mv-slide img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .mv-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(0, 0, 0, 0.5);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 2;
+      }
+      .mv-nav:active { background: rgba(255, 255, 255, 0.18); }
+      .mv-nav svg { width: 22px; height: 22px; }
+      .mv-nav.mv-prev { left: 12px; }
+      .mv-nav.mv-next { right: 12px; }
+      .mv-nav.disabled { opacity: 0.3; pointer-events: none; }
+      .mv-bottom {
+        flex-shrink: 0;
+        padding: 10px 18px 20px;
+        position: relative;
+      }
+      .mv-dots {
+        display: flex;
+        justify-content: center;
+        gap: 7px;
+        margin-bottom: 14px;
+      }
+      .mv-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.35);
+        transition: all 0.2s;
+      }
+      .mv-dot.active {
+        background: var(--accent-color, var(--primary));
+        width: 18px;
+        border-radius: 4px;
+      }
+      .mv-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+      }
+      .mv-round {
+        width: 44px;
+        height: 44px;
         border-radius: 50%;
         background: rgba(0, 0, 0, 0.5);
         color: #fff;
-        border: none;
-        font-size: 13px;
-        cursor: pointer;
       }
- 
+      .mv-round svg { width: 22px; height: 22px; }
+      .mv-round:active { background: rgba(255, 255, 255, 0.18); }
+      .mv-round.faved { color: var(--primary); }
+      .mv-round.faved svg { fill: currentColor; }
+      /* 沉浸看图：隐藏所有界面控件，只留大图；双击图片恢复 */
+      .moment-viewer.ui-hidden .mv-top,
+      .moment-viewer.ui-hidden .mv-nav,
+      .moment-viewer.ui-hidden .mv-bottom { display: none; }
+      .gallery-fav {
+        position: absolute;
+        bottom: 6px;
+        left: 6px;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+        background: rgba(0, 0, 0, 0.45);
+        border-radius: 50%;
+        font-size: 13px;
+        line-height: 1;
+      }
+
       /* 相册大图预览遮罩 */
       .img-overlay {
         position: absolute;
@@ -7887,17 +8152,45 @@
  
       /* 音乐页 */
       .music-cover {
-        width: 150px;
-        height: 150px;
-        border-radius: 24px;
-        background: var(--primary-light);
+        position: relative;
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        margin: 14px auto;
+        cursor: pointer;
+        overflow: hidden;
+        background:
+          repeating-radial-gradient(circle at center, #2c2733 0 2px, #38323f 2px 4px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), inset 0 0 0 6px #201c26;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 50px;
-        color: var(--primary);
-        margin: 10px auto;
       }
+      .music-cover .cover-img {
+        position: absolute;
+        width: 104px;
+        height: 104px;
+        border-radius: 50%;
+        object-fit: cover;
+        z-index: 1;
+      }
+      .music-cover .cover-center {
+        position: absolute;
+        width: 104px;
+        height: 104px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 34px;
+        box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.12);
+        z-index: 2;
+      }
+      .music-cover.spinning { animation: recordSpin 9s linear infinite; }
+      @keyframes recordSpin { to { transform: rotate(360deg); } }
+      .music-controls .icon-btn#loopBtn.on { color: var(--primary); }
       .music-title {
         text-align: center;
         font-size: 16px;
@@ -7952,6 +8245,23 @@
         font-size: 11px;
         color: var(--text-sub);
       }
+      .music-list-item {
+        cursor: pointer;
+        padding: 10px 12px;
+        border-radius: 12px;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .music-list-item:active { background: var(--primary-light); }
+      .music-list-item.playing {
+        background: var(--primary-light);
+      }
+      .music-list-item.playing .t { color: var(--primary); font-weight: 600; }
+      .music-list-item.music-longpress {
+        background: rgba(232, 139, 184, 0.18);
+      }
+      .music-list-item .row-icon { color: var(--text-sub); }
+      .music-list-item.playing .row-icon { color: var(--primary); }
  
       /* 备忘 / 经期 */
       .note-item {
@@ -7974,6 +8284,37 @@
         cursor: pointer;
         font-size: 12px;
       }
+      /* ===== 记忆页：本地聊天记录检索（只读，不调 API） ===== */
+      .mem-search-row { display: flex; gap: 8px; align-items: center; }
+      .mem-search-row input {
+        flex: 1; min-width: 0;
+        padding: 10px 12px; border-radius: 12px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.7);
+        font-size: 14px; color: var(--text-main);
+      }
+      .mem-result-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+      .mem-result {
+        display: flex; gap: 10px; align-items: flex-start;
+        background: rgba(255, 255, 255, 0.62);
+        border: 1px solid var(--line);
+        border-radius: 12px; padding: 10px 12px; cursor: pointer;
+      }
+      .mem-result:active { background: var(--primary-light); }
+      .mem-result-av {
+        width: 30px; height: 30px; border-radius: 50%; flex: 0 0 30px;
+        background: var(--primary-light); color: #fff; font-size: 13px;
+        display: flex; align-items: center; justify-content: center; overflow: hidden;
+      }
+      .mem-result-av img { width: 100%; height: 100%; object-fit: cover; }
+      .mem-result-body { min-width: 0; flex: 1; }
+      .mem-result-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-sub); margin-bottom: 2px; }
+      .mem-result-name { color: var(--primary); font-weight: 600; }
+      .mem-result-text { font-size: 13px; line-height: 1.5; word-break: break-word; }
+      .mem-result mark { background: var(--gold, #f0c674); color: inherit; border-radius: 3px; padding: 0 1px; }
+      .mem-search-empty { color: var(--text-sub); text-align: center; padding: 20px 0; font-size: 13px; }
+      .msg-row.jump-highlight { animation: jumpFlash 1.6s ease; }
+      @keyframes jumpFlash { 0%, 60% { background: var(--primary-light); } 100% { background: transparent; } }
       .note-edit {
         color: var(--primary);
         cursor: pointer;
@@ -8061,6 +8402,64 @@
         font-size: 13px;
         color: var(--text-sub);
         line-height: 1.5;
+      }
+      .wb-item.wb-longpress {
+        background: rgba(232, 139, 184, 0.18);
+      }
+      /* 世界书分组 */
+      .wb-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .wb-group-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 14px;
+        background: var(--card, rgba(255, 255, 255, 0.7));
+        border-radius: 14px;
+        cursor: pointer;
+      }
+      .wb-group-arrow {
+        font-size: 12px;
+        color: var(--text-sub);
+        width: 16px;
+        text-align: center;
+      }
+      .wb-group-name {
+        flex: 1;
+        font-size: 15px;
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .wb-group-count {
+        font-size: 12px;
+        color: var(--text-sub);
+      }
+      .wb-group-actions {
+        display: flex;
+        gap: 12px;
+        font-size: 12px;
+        color: var(--primary);
+      }
+      .wb-group-actions span { cursor: pointer; }
+      .wb-group-body {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-left: 4px;
+      }
+      .wb-group.collapsed .wb-group-body { display: none; }
+      .wb-group-new { display: none; margin-top: 8px; }
+      .wb-group-new.show { display: block; }
+      .wb-hint {
+        font-size: 11px;
+        color: var(--text-sub);
+        opacity: 0.7;
       }
       .switch {
         position: relative;
@@ -8280,7 +8679,8 @@
       }
       #lockBg,
       #chatBg,
-      #msgBg {
+      #msgBg,
+      #musicBg {
         position: absolute;
         inset: 0;
         z-index: 1;
@@ -8292,7 +8692,8 @@
       }
       #lockBg.show,
       #chatBg.show,
-      #msgBg.show {
+      #msgBg.show,
+      #musicBg.show {
         display: block;
       }
       #dimLayer {
@@ -8771,14 +9172,38 @@
       /* 框图层在头像之上：整体外扩到头像圆之外，环饰落在外侧；外缘用柔焦光晕做模糊过渡，融进背景。
          这套比例对以后每一个自定义框 / 每一个角色头像通用：照片在内、框在外、最外圈虚焦过渡。 */
       .msg-avatar::after,
-      .panel-avatar::after,
-      .call-avatar::after,
       .moment-avatar::after,
-      .profile-big-avatar::after,
       .mc-avatar::after {
         content: "";
         position: absolute;
         inset: calc(var(--frame-spread, 12px) * -1);
+        border-radius: 50%;
+        background-position: center;
+        background-size: contain;
+        background-repeat: no-repeat;
+        pointer-events: none;
+        z-index: 2;
+        filter: drop-shadow(0 0 8px rgba(142, 111, 176, 0.28));
+      }
+      /* 大头像：头像放大后，框按相同倍数一起放大（外扩距离等比放大），
+         内孔正好套住放大后的照片，环饰落在照片外侧，逻辑与小头像一致 */
+      .panel-avatar::after,
+      .call-avatar::after {
+        content: "";
+        position: absolute;
+        inset: calc(var(--frame-spread-xl, 30px) * -1);
+        border-radius: 50%;
+        background-position: center;
+        background-size: contain;
+        background-repeat: no-repeat;
+        pointer-events: none;
+        z-index: 2;
+        filter: drop-shadow(0 0 8px rgba(142, 111, 176, 0.28));
+      }
+      .profile-big-avatar::after {
+        content: "";
+        position: absolute;
+        inset: calc(var(--frame-spread-lg, 33px) * -1);
         border-radius: 50%;
         background-position: center;
         background-size: contain;
@@ -8801,11 +9226,12 @@
       /* 会话列表 / 聚合朋友圈：框由每张卡内联的 --skin-frame-them 决定（按角色隔离，不跟全局） */
       .mc-avatar::after,
       .moment-avatar:not(.mine)::after { background-image: var(--skin-frame-them, none); }
-      /* 各尺寸统一使用 --frame-spread 控制外扩距离；大头像靠更大的框素材本身撑开 */
+      /* 小头像用 --frame-spread 控制外扩；大头像（116/112px）用 --frame-spread-xl/lg 等比放大 */
       .profile-big-avatar { overflow: visible; }
       .profile-big-avatar img { border-radius: 50%; }
 
-      /* 挂了自设框时，去掉头像自身的白边和重投影，避免和框的内环叠成“双圈奖牌” */
+      /* 挂了自设框时，去掉头像自身的白边和重投影，避免和框的内环叠成“双圈奖牌”；
+         大头像边框宽度一并归零，防止 border-box 把照片挤小、框与照片错位 */
       body.has-skin-frame .msg-avatar,
       body.has-skin-frame .panel-avatar,
       body.has-skin-frame .call-avatar,
@@ -8815,16 +9241,40 @@
         border-color: transparent;
         box-shadow: none;
       }
+      body.has-skin-frame .panel-avatar,
+      body.has-skin-frame .call-avatar,
+      body.has-skin-frame .profile-big-avatar {
+        border-width: 0;
+      }
       /* 框最外围的柔焦过渡层：在照片和框的外圈再垫一层虚焦光晕，硬边缘消融到背景里 */
       body.has-skin-frame .msg-avatar::before,
-      body.has-skin-frame .panel-avatar::before,
-      body.has-skin-frame .call-avatar::before,
       body.has-skin-frame .moment-avatar::before,
-      body.has-skin-frame .profile-big-avatar::before,
       body.has-skin-frame .mc-avatar::before {
         content: "";
         position: absolute;
         inset: calc((var(--frame-spread, 12px) + 3px) * -1);
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(142, 111, 176, 0.16) 60%, rgba(142, 111, 176, 0) 74%);
+        filter: blur(6px);
+        z-index: 0;
+        pointer-events: none;
+      }
+      /* 大头像光晕层随框一起等比外扩 */
+      body.has-skin-frame .panel-avatar::before,
+      body.has-skin-frame .call-avatar::before {
+        content: "";
+        position: absolute;
+        inset: calc((var(--frame-spread-xl, 30px) + 3px) * -1);
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(142, 111, 176, 0.16) 60%, rgba(142, 111, 176, 0) 74%);
+        filter: blur(6px);
+        z-index: 0;
+        pointer-events: none;
+      }
+      body.has-skin-frame .profile-big-avatar::before {
+        content: "";
+        position: absolute;
+        inset: calc((var(--frame-spread-lg, 33px) + 3px) * -1);
         border-radius: 50%;
         background: radial-gradient(circle, rgba(142, 111, 176, 0.16) 60%, rgba(142, 111, 176, 0) 74%);
         filter: blur(6px);
@@ -8913,6 +9363,19 @@
       .about-card { margin-top: auto; margin-bottom: 18px; width: 82%; max-width: 300px; margin-left: auto; margin-right: auto; }
       .nav-title-wrap { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; }
       .nav-title-wrap .nav-title { flex: 0 1 auto; }
+      .title-eye {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: none;
+        border: none;
+        padding: 2px;
+        color: var(--text-primary);
+        cursor: pointer;
+      }
+      .title-eye svg { width: 19px; height: 19px; display: block; }
+      .title-eye.off { opacity: 0.55; }
       .heart-toggle { background: transparent; border: none; padding: 2px; cursor: pointer; display: flex; align-items: center; line-height: 1; }
       .heart-path { fill: none; stroke: var(--text-sub); stroke-width: 1.8; transition: fill 0.2s, stroke 0.2s; }
       .heart-toggle.active .heart-path,
@@ -8956,6 +9419,13 @@
         cursor: pointer;
       }
       .about-menu .am-item:active { background: var(--primary-light); }
+      .bg-sheet-body .am-item {
+        padding: 14px 18px;
+        text-align: center;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      .bg-sheet-body .am-item:active { background: var(--primary-light); }
       #screen-about.preview-bg .nav-bar,
       #screen-about.preview-bg .about-card,
       #screen-about.preview-bg .danmaku-layer { opacity: 0; pointer-events: none; }
@@ -9042,6 +9512,7 @@
       <div id="lockBg"></div>
       <div id="chatBg"></div>
       <div id="msgBg"></div>
+      <div id="musicBg"></div>
       <!-- 画面遮罩：压在背景之上、界面之下，深浅由设置里的滑条控制 -->
       <div id="dimLayer"></div>
       <!-- 漂浮粒子层：canvas 全屏，雪花/花瓣/羽毛/星星 -->
@@ -9079,7 +9550,17 @@
       <section class="screen" id="screen-messages">
         <header class="nav-bar">
           <div class="nav-back" data-go="home">‹</div>
-          <div class="nav-title" id="msgNavTitle">消息</div>
+          <div class="nav-title-wrap">
+            <div class="nav-title" id="msgNavTitle">消息</div>
+            <button
+              type="button"
+              class="title-eye"
+              id="momentEyeToggle"
+              title="点开看所有人朋友圈；收起只看我自己"
+              aria-label="切换朋友圈可见范围"
+              style="display:none"
+            ></button>
+          </div>
           <div class="nav-right"><div class="h-more" id="msgMore" title="消息页背景设置">⋯</div></div>
         </header>
         <div
@@ -9141,6 +9622,13 @@
           <button class="icon-btn" id="starBtn" title="存入记忆">✧</button>
           <button class="send-btn" id="sendBtn">➤</button>
         </footer>
+        <div class="bg-sheet" id="msgActionSheet">
+          <div class="bg-sheet-mask" id="msgActionMask"></div>
+          <div class="bg-sheet-body">
+            <div class="am-item" id="msgActForward">转发到朋友圈</div>
+            <div class="am-item" id="msgActDelete" style="color:#d9534f">删除这条消息</div>
+          </div>
+        </div>
       </section>
  
       <!-- ========== 点头像资料面板（覆盖在聊天之上） ========== -->
@@ -9180,9 +9668,15 @@
         <header class="nav-bar">
           <div class="nav-back" data-go="profile">‹</div>
           <div class="nav-title" id="momentsTitle">TA的朋友圈</div>
-          <div class="nav-right"></div>
+          <div class="nav-right"><div class="h-more" id="momentMore" title="更多">⋯</div></div>
         </header>
         <div class="screen-body" id="momentList"></div>
+        <div class="about-menu" id="momentMenu">
+          <div class="am-item" id="momentRolePost">发TA的动态</div>
+          <div class="am-item" id="momentBgPick">更换背景</div>
+          <div class="am-item" id="momentBgClear">清除背景</div>
+        </div>
+        <input type="file" class="hidden-file" id="momentBgFile" accept="image/*" />
       </section>
  
       <!-- ========== 五、相册 ========== -->
@@ -9229,12 +9723,17 @@
           <div class="nav-right" id="musicAdd">＋</div>
         </header>
         <input type="file" class="hidden-file" id="musicFile" accept="audio/*" multiple />
+        <input type="file" class="hidden-file" id="coverFile" accept="image/*" />
         <div class="screen-body">
-          <div class="music-cover">♪</div>
+          <div class="music-cover" id="musicCover" title="双击更换封面">
+            <img class="cover-img" id="coverImg" alt="" style="display:none" />
+            <div class="cover-center"><span id="coverNote">♪</span></div>
+          </div>
           <div class="music-title" id="musicTitle">暂无歌曲</div>
           <div class="music-artist" id="musicArtist">导入本地音频收听</div>
           <div class="progress"><div class="progress-bar" id="musicProgress"></div></div>
           <div class="music-controls">
+            <button class="icon-btn" id="loopBtn" title="循环模式">🔁</button>
             <button class="icon-btn" id="prevBtn">⏮</button>
             <button class="icon-btn" id="playBtn">▶</button>
             <button class="icon-btn" id="nextBtn">⏭</button>
@@ -9292,8 +9791,8 @@
         <header class="nav-bar">
           <div class="nav-back" data-go="chat">‹</div>
           <div class="nav-title">关于他</div>
-          <!-- 右上角免打扰开关（滑动 ON/OFF） -->
-          <div class="mute-switch" id="muteSwitch" title="免打扰"></div>
+          <!-- 右上角离线模式开关（开启后该角色不接入 AI） -->
+          <div class="mute-switch" id="muteSwitch" title="离线模式"></div>
         </header>
         <div class="screen-body" style="padding: 0">
           <div class="profile-hero">
@@ -9400,9 +9899,21 @@
         <header class="nav-bar">
           <div class="nav-back" id="memoryBack">‹</div>
           <div class="nav-title">记忆</div>
-          <div class="nav-right"></div>
+          <div class="nav-right">
+            <button type="button" class="icon-btn" id="memorySearchBtn" title="检索聊天记录" aria-label="搜索聊天记录">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+            </button>
+          </div>
         </header>
         <div class="screen-body">
+          <div class="mem-search" id="memSearchBox" style="display:none">
+            <div class="mem-search-row">
+              <input type="text" id="memSearchInput" placeholder="搜索与 TA 的聊天记录…" />
+              <button type="button" class="mini-btn" id="memSearchBtn">搜索</button>
+              <button type="button" class="mini-btn ghost" id="memSearchClose" aria-label="关闭搜索">✕</button>
+            </div>
+            <div id="memSearchResults"></div>
+          </div>
           <div class="card field">
             <label>角色名字体色</label>
             <div class="color-row">
@@ -9507,10 +10018,17 @@
         </header>
         <input type="file" class="hidden-file" id="worldFile" accept="application/json" />
         <div class="screen-body">
+          <div class="note-meta" style="margin-bottom:10px;color:var(--text-sub);font-size:12px">
+            世界书为通用前提，对所有角色生效；发言提到关键词时才带入对应设定。
+          </div>
           <div class="card field">
             <label>标题</label><input id="wbTitle" placeholder="设定标题" />
             <label>关键词（多个用逗号分隔）</label><input id="wbKeywords" placeholder="例如：学校, 生日" />
             <label>内容</label><textarea id="wbContent" placeholder="这条设定的具体描述"></textarea>
+            <label>所属分组</label><select id="wbGroup"></select>
+            <div class="wb-group-new" id="wbGroupNewWrap">
+              <label>新分组名</label><input id="wbGroupNew" placeholder="输入分组名称" />
+            </div>
             <label class="switch"><input type="checkbox" id="wbSticky" /><span class="slider"></span></label>
             <button class="btn" id="wbAdd">添加设定</button>
           </div>
@@ -9537,6 +10055,7 @@
             <label>接口地址</label><input id="apiUrl" placeholder="https://example.com/v1/chat" />
             <label>模型名</label><input id="apiModel" placeholder="model-name" /> <label>钥匙（Key）</label
             ><input id="apiKey" type="password" placeholder="sk-..." />
+            <label>我的名字（告诉模型你的称呼）</label><input id="apiMyName" placeholder="你的名字" />
             <label>随机性（稳 → 热）</label>
             <input type="range" id="apiTemp" min="0" max="1" step="0.1" value="0.7" />
           </div>
@@ -9994,11 +10513,11 @@
         </div>
       </div>
  
-      <!-- 发朋友圈弹窗：写文字 + 可选配图，发到「我的动态」 -->
+      <!-- 发朋友圈弹窗：写文字 + 最多 9 张配图；user 发自己的，char 以 TA 名义发（共用同一套 UI） -->
       <div class="bg-sheet" id="momentPostSheet">
         <div class="bg-sheet-mask" id="momentPostMask"></div>
         <div class="bg-sheet-body">
-          <div class="bs-title">发朋友圈</div>
+          <div class="bs-title" id="momentPostTitle">发朋友圈</div>
           <textarea
             id="momentPostText"
             class="moment-post-input"
@@ -10006,18 +10525,61 @@
             maxlength="200"
           ></textarea>
           <div class="bs-blur-row">
-            <span>配图（可选）</span>
+            <span>配图（可选，最多 9 张）</span>
             <button type="button" class="mini-btn" id="momentImgPick">选图</button>
             <button type="button" class="mini-btn ghost" id="momentImgClear">清除</button>
-            <input type="file" class="hidden-file" id="momentImgFile" accept="image/*" />
+            <input type="file" class="hidden-file" id="momentImgFile" accept="image/*" multiple />
           </div>
           <div class="moment-post-preview" id="momentImgPreview"></div>
+          <div class="post-visible" id="postVisible">
+            <div class="post-visible-head">谁可以看 · @角色（最多 3 位）</div>
+            <div class="post-visible-list" id="postVisibleList"></div>
+          </div>
           <button type="button" class="bs-item" id="momentPostSend">发送</button>
           <button type="button" class="bs-item cancel" id="momentPostCancel">取消</button>
         </div>
       </div>
  
-      <!-- 相册大图预览遮罩 -->
+      <!-- 朋友圈全屏沉浸大图预览：scroll-snap 横向滑动 + 极简 SVG 图标 -->
+      <div class="moment-viewer" id="momentViewer">
+        <header class="mv-top">
+          <button type="button" class="mv-icon-btn" id="mvClose" aria-label="关闭">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+          <div class="mv-count" id="mvCount">1/1</div>
+          <div class="mv-top-spacer"></div>
+        </header>
+        <div class="mv-track" id="mvTrack"></div>
+        <button type="button" class="mv-nav mv-prev" id="mvPrev" aria-label="上一张">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <button type="button" class="mv-nav mv-next" id="mvNext" aria-label="下一张">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+        <footer class="mv-bottom">
+          <div class="mv-dots" id="mvDots"></div>
+          <div class="mv-actions">
+            <button type="button" class="mv-round" id="mvEye" aria-label="隐藏界面">
+              <svg id="eyeOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg id="eyeClose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+            <button type="button" class="mv-round" id="mvFav" aria-label="收藏">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </button>
+            <button type="button" class="mv-round" id="mvShare" aria-label="分享">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            </button>
+            <button type="button" class="mv-round" id="mvDel" aria-label="删除">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+            </button>
+            <button type="button" class="mv-round" id="mvDownload" aria-label="下载">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            </button>
+          </div>
+        </footer>
+      </div>
+
+      <!-- 相册大图预览遮罩（旧单图预览保留） -->
       <div class="img-overlay" id="imgOverlay">
         <button class="ov-close" id="imgOverlayClose">✕</button>
         <img id="imgOverlayImg" alt="大图" />
@@ -10163,6 +10725,10 @@
           contextCount: 10,
           compressOld: "on",
           memoryLimit: 100,
+          // 朋友圈聚合流眼睛：true=看 user+char 全部；false=只看我自己的动态
+          momentEyeAll: true,
+          // 全局通用世界书：所有角色共享的默认聊天前提（与角色一对一的人设卡区分）
+          worldbook: [],
           accent: "purple",
           accentCustom: "#8E6FB0",
           // 全局弹幕：文案、速度（slow/normal/fast/rapid）、模式（scroll 滚动 / burst 井喷）、已点赞文案
@@ -10192,6 +10758,9 @@
           apiKey: "",
           temperature: 0.7,
           myAvatar: "",
+          myName: "",
+          musicCover: "",
+          loopMode: "list",
           bg: { lock: "", home: "", chat: "", messages: "" },
           // 消息页背景模糊度：空/NaN 时跟随全局毛玻璃
           messagesBlur: null,
@@ -10232,7 +10801,6 @@
           greeting: "",
           extra: "",
           birthday: "",
-          zodiac: "",
           hobby: "",
           mbti: "",
           identity: "",
@@ -10254,10 +10822,12 @@
           name: name || "新角色",
           avatar: "", // 对方头像 dataURL，空则用名字首字
           persona: Object.assign({}, DEFAULTS.persona),
-          muted: false, // 免打扰：开了就不再弹新消息提示
+          isOffline: false, // 离线模式：开启后该角色不接入 AI，只走本地固定回复
           unread: 0, // 未读数
           cardBg: "", // 名片页专属背景（铺满整屏）
           aboutBg: "", // 「关于他」二级页专属背景（与名片背景各自独立）
+          momentBg: "", // 朋友圈页专属背景（独立于主页背景，优先级更高）
+          hiddenMoments: [], // 永久不看的这条动态 id 列表（char 动态用）
           chatBg: "", // 这个角色专属的聊天背景（空则用设置里的全局聊天背景）
           chatBlur: null, // 这个角色聊天背景的模糊度（null = 跟随全局毛玻璃；0~0.9 为单独覆盖）
           frameThem: "", // 这个角色专属的自设头像框（TA 的框，dataURL；空 = 用默认款式）
@@ -10295,6 +10865,9 @@
       if (!(+settings.frameSpread >= 0 && +settings.frameSpread <= 60))
         settings.frameSpread = DEFAULTS.settings.frameSpread;
       if (typeof settings.myAvatar !== "string") settings.myAvatar = "";
+      if (typeof settings.myName !== "string") settings.myName = "";
+      if (typeof settings.musicCover !== "string") settings.musicCover = "";
+      if (!["list", "one"].includes(settings.loopMode)) settings.loopMode = "list";
  
       // 皮肤字段归一化：旧存档没有就补空，图标表保证是对象
       settings.skins = Object.assign(
@@ -10326,18 +10899,35 @@
         r.calllog = lsGet("rp_calllog", []);
         roles = [r];
       }
-      // 旧存档里的角色补全新字段（免打扰 / 未读 / 名片背景）
+      // 旧存档里的角色补全新字段（离线模式 / 未读 / 名片背景）
       roles.forEach((r) => {
-        if (typeof r.muted !== "boolean") r.muted = false;
+        if (typeof r.isOffline !== "boolean") r.isOffline = false;
         if (typeof r.pinned !== "boolean") r.pinned = false;
         if (typeof r.unread !== "number") r.unread = 0;
         if (typeof r.cardBg !== "string") r.cardBg = "";
         if (typeof r.aboutBg !== "string") r.aboutBg = "";
+        if (typeof r.momentBg !== "string") r.momentBg = "";
+        if (!Array.isArray(r.hiddenMoments)) r.hiddenMoments = [];
         if (typeof r.chatBg !== "string") r.chatBg = "";
         if (typeof r.frameThem !== "string") r.frameThem = "";
         if (typeof r.bubbleThem !== "string") r.bubbleThem = "";
         if (typeof r.signature !== "string") r.signature = "";
         if (typeof r.chatBlur !== "number" && r.chatBlur !== null) r.chatBlur = null;
+      });
+      // 世界书从「角色私有」升级为「全局通用」：把旧角色里的世界书合并到全局，去重保留
+      if (!Array.isArray(settings.worldbook)) settings.worldbook = [];
+      const seenWb = new Set(settings.worldbook.map((w) => (w.title || "") + "|" + (w.content || "")));
+      roles.forEach((r) => {
+        if (Array.isArray(r.worldbook)) {
+          r.worldbook.forEach((w) => {
+            const key = (w.title || "") + "|" + (w.content || "");
+            if (w && (w.title || w.content) && !seenWb.has(key)) {
+              seenWb.add(key);
+              settings.worldbook.push(w);
+            }
+          });
+          r.worldbook = [];
+        }
       });
       // 选中的角色不存在时，回落到第一个
       if (!roles.find((r) => r.id === currentRoleId)) currentRoleId = roles[0].id;
@@ -10555,6 +11145,38 @@
         return escapeHtml((role.name || "?").slice(0, 1));
       }
  
+      // 长按消息操作菜单：pendingMsgIdx 指向被长按的消息下标
+      let pendingMsgIdx = -1;
+      function openMsgActionMenu() {
+        $("msgActionSheet").classList.add("show");
+      }
+      function closeMsgActionMenu() {
+        $("msgActionSheet").classList.remove("show");
+        pendingMsgIdx = -1;
+      }
+      $("msgActionMask").addEventListener("click", closeMsgActionMenu);
+      $("msgActDelete").addEventListener("click", () => {
+        const role = currentRole();
+        if (role && pendingMsgIdx >= 0 && role.messages[pendingMsgIdx]) {
+          role.messages.splice(pendingMsgIdx, 1);
+          persistAll();
+          renderChat();
+          showToast("已删除这条消息");
+        }
+        closeMsgActionMenu();
+      });
+      $("msgActForward").addEventListener("click", () => {
+        const role = currentRole();
+        const msg = role && role.messages[pendingMsgIdx];
+        closeMsgActionMenu();
+        if (!msg) return;
+        if (msg.type === "voice") { showToast("语音消息暂不能转发到朋友圈"); return; }
+        const draft = msg.type === "image"
+          ? { text: "", image: msg.content }
+          : { text: msg.content || "", image: "" };
+        openMomentPost("me", draft);
+      });
+
       function renderChat() {
         const list = $("chatList");
         list.innerHTML = "";
@@ -10596,16 +11218,14 @@
         const voiceBtn = row.querySelector(".voice-play");
         if (voiceBtn) voiceBtn.addEventListener("click", () => playVoice(m.content, voiceBtn));
         list.appendChild(row);
-        // 长按本人或对方的消息条，删除这一条（作用于所有角色）
+        // 长按消息条：弹出操作菜单（转发到朋友圈 / 删除）
         let pressTimer = null;
         const startPress = () => {
           pressTimer = setTimeout(() => {
             const role = currentRole();
             if (!role || !role.messages[idx]) return;
-            role.messages.splice(idx, 1);
-            persistAll();
-            renderChat();
-            showToast("已删除这条消息");
+            pendingMsgIdx = idx;
+            openMsgActionMenu();
           }, 500);
         };
         const cancelPress = () => { if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; } };
@@ -10613,6 +11233,7 @@
         row.addEventListener("pointerup", cancelPress);
         row.addEventListener("pointerleave", cancelPress);
         row.addEventListener("pointercancel", cancelPress);
+        row.addEventListener("contextmenu", (e) => { e.preventDefault(); });
         list.scrollTop = list.scrollHeight;
       }
  
@@ -10644,44 +11265,68 @@
         if (t) t.remove();
       }
  
-      // 组装发给模型的上下文：人设 + 常驻世界书 + 命中关键词条目 + 最近 N 条 + 记忆
+      // 组装发给模型的上下文：人设系统提示词 + 常驻记忆 + 命中关键词的世界书 + 最近 N 条
+      // 返回 { system, memoryBlock, worldBlock, historyMsgs, userText }：system 承载人设/记忆/世界书，historyMsgs 为交替历史
+      // 把一条消息转成发给模型的纯文本：图片/语音不发送 base64 或本地 id，只放占位说明
+      function msgText(m) {
+        if (m.type === "image") return "[图片]";
+        if (m.type === "voice") return m.dur ? `[语音 ${fmtSec(m.dur)}]` : "[语音]";
+        return String(m.content == null ? "" : m.content);
+      }
+
       function buildPrompt(userText) {
         const role = currentRole();
-        const persona = role.persona;
-        const parts = [];
-        if (persona.personality) parts.push(`【性格语气】${persona.personality}`);
-        if (persona.catchphrase) parts.push(`【口头禅】${persona.catchphrase}`);
-        if (persona.forbidden) parts.push(`【雷区·绝不说】${persona.forbidden}`);
-        if (persona.greeting) parts.push(`【开口第一句参考】${persona.greeting}`);
-        if (persona.extra) parts.push(`【补充设定】${persona.extra}`);
-        // 常驻世界书每次都带
-        role.worldbook
-          .filter((w) => w.sticky)
-          .forEach((w) => parts.push(`【常驻设定·${w.title}】${w.content}`));
-        // 非常驻：命中关键词才带
-        role.worldbook
-          .filter((w) => !w.sticky)
-          .forEach((w) => {
-            const kws = (w.keywords || "")
-              .split(/[,，]/)
-              .map((s) => s.trim())
-              .filter(Boolean);
-            if (kws.some((k) => userText.includes(k))) parts.push(`【设定·${w.title}】${w.content}`);
-          });
-        // 长期记忆（按上限截取）
+        const p = role.persona;
+
+        /* ===== 1. 人设卡 + 我的名字，拼成系统提示词 ===== */
+        const personaParts = [];
+        if (p.identity) personaParts.push(`你现在是${p.identity}`);
+        if (role.name) personaParts.push(`叫${role.name}`);
+        if (p.callMe) personaParts.push(`你称呼我为「${p.callMe}」`);
+        if (p.personality) personaParts.push(`你的性格是${p.personality}`);
+        if (p.catchphrase) personaParts.push(`你常说：${p.catchphrase}`);
+        if (p.forbidden) personaParts.push(`绝对不要出现：${p.forbidden}`);
+        if (p.birthday) personaParts.push(`你的生日是${p.birthday}`);
+        if (p.mbti) personaParts.push(`你的 MBTI 是${p.mbti}`);
+        if (p.hobby) personaParts.push(`你的爱好是${p.hobby}`);
+        if (p.greeting) personaParts.push(`开口第一句可参考：${p.greeting}`);
+        if (p.extra) personaParts.push(`背景设定：${p.extra}`);
+        if (settings.myName) personaParts.push(`我叫「${settings.myName}」`);
+
+        // 人设全空时补一条默认角色锚定；有设定则保持身份与口吻约束
+        const system = personaParts.length
+          ? personaParts.join("，") + "。请始终保持上面的身份与口吻进行对话。"
+          : "你是我的聊天角色，请贴合你与我的关系自然、友好地对话，始终保持一致的口吻。";
+
+        /* ===== 2. 长期记忆：置顶，不随上下文滚动 ===== */
         const mem = role.memories
           .slice(-settings.memoryLimit)
           .map((m) => m.text)
           .join("；");
-        if (mem) parts.push(`【长期记忆】${mem}`);
-        // 最近 N 条上下文
-        const ctx = role.messages
-          .slice(-settings.contextCount)
-          .map((m) => `${m.self ? "我" : "对方"}：${m.content}`)
-          .join("\n");
-        if (ctx) parts.push(`【最近对话】\n${ctx}`);
-        parts.push(`【我的当前发言】${userText}`);
-        return parts.join("\n");
+        const memoryBlock = mem ? `【长期记忆】${mem}` : "";
+
+        /* ===== 3. 最近历史：排除刚发送的当前发言；图片/语音用占位；同时供世界书匹配与交替消息复用 ===== */
+        const history = role.messages.slice(0, -1).slice(-settings.contextCount);
+        const historyText = history.map(msgText).join("\n");
+        const historyMsgs = history.map((m) => ({
+          role: m.self ? "user" : "assistant",
+          content: msgText(m),
+        }));
+
+        /* ===== 4. 世界书：常驻条目每次都带；非常驻条目匹配当前发言 + 最近历史 ===== */
+        const haystack = userText + "\n" + historyText;
+        const worldParts = [];
+        (settings.worldbook || []).forEach((w) => {
+          const kws = (w.keywords || "")
+            .split(/[,，、]/)
+            .map((s) => s.trim())
+            .filter(Boolean);
+          const hit = w.sticky || kws.some((k) => haystack.includes(k));
+          if (hit) worldParts.push(`【${w.sticky ? "常驻设定" : "世界设定"}·${w.title}】${w.content}`);
+        });
+        const worldBlock = worldParts.length ? worldParts.join("\n") : "";
+
+        return { system, memoryBlock, worldBlock, historyMsgs, userText };
       }
  
       // 本地关键词对照表回话（接口不可用时兜底）
@@ -10703,22 +11348,32 @@
       }
  
       // 接口模式：请求模型；失败回退本地并说明原因
-      async function apiReply(prompt) {
+      // payload: { system, context, userText }
+      async function apiReply(payload) {
+        const { system, memoryBlock, worldBlock, historyMsgs, userText } = payload;
+        const preface = [memoryBlock, worldBlock].filter(Boolean).join("\n");
+        const fullText = [system, preface, `【我的当前发言】${userText}`].filter(Boolean).join("\n");
         if (settings.apiMode !== "remote" || !settings.apiUrl)
-          return { text: localReply(prompt), ok: false, reason: "当前为本地模式" };
+          return { text: localReply(fullText), ok: false, reason: "当前为本地模式" };
         try {
           let url = settings.apiUrl.trim();
           // 只填域名时补全常见路径
           if (!/^https?:\/\//.test(url)) url = "https://" + url;
           if (!/\/(chat|completions|messages)(\/|$)/.test(url))
             url = url.replace(/\/$/, "") + "/v1/chat/completions";
+          // 组装消息：system 承载人设 + 长期记忆 + 世界书；历史按 user/assistant 交替；当前发言单独一条 user
+          const messages = [];
+          const systemContent = [system, preface].filter(Boolean).join("\n");
+          if (systemContent) messages.push({ role: "system", content: systemContent });
+          (historyMsgs || []).forEach((m) => messages.push(m));
+          messages.push({ role: "user", content: `【我的当前发言】${userText}` });
           const resp = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json", Authorization: "Bearer " + settings.apiKey },
             body: JSON.stringify({
-              model: settings.apiModel,
+              model: settings.apiModel || undefined,
               temperature: Number(settings.temperature) || 0.7,
-              messages: [{ role: "user", content: prompt }],
+              messages,
             }),
           });
           if (!resp.ok) throw new Error("HTTP " + resp.status);
@@ -10728,7 +11383,7 @@
           return { text, ok: true };
         } catch (e) {
           return {
-            text: localReply(prompt),
+            text: localReply(fullText),
             ok: false,
             reason: "接口未通：" + (e.message || "网络错误") + "，已用本地回话",
           };
@@ -10752,6 +11407,13 @@
           }
         }
  
+        // 离线模式拦截：不调用任何大模型接口；用户消息已照常入库，恢复在线后仍能从上下文读到
+        const role = currentRole();
+        if (role.isOffline) {
+          pushMsg(false, "text", "[系统提示：TA当前处于离线状态。]");
+          return;
+        }
+
         showTyping();
         const prompt = buildPrompt(text);
         const res = await apiReply(prompt);
@@ -10760,6 +11422,8 @@
         // 如果此时已经退回消息列表或其它页面，就弹一条新消息提示
         notifyNewMsg(currentRole(), res.text);
         if (!res.ok && res.reason) showToast(res.reason);
+        // 旧长聊压缩：超阈值时把最早的旧记录总结成一条长期记忆，再清掉前端旧记录
+        maybeCompressHistory();
       }
  
       function pushMsg(self, type, content, extra) {
@@ -10767,6 +11431,75 @@
         currentRole().messages.push(m);
         persistAll();
         appendMsgEl(m);
+      }
+
+      // 旧长聊压缩：开启时，聊天记录超过「最近上下文条数」的部分，先总结成摘要存进长期记忆，再清掉前端旧记录
+      async function maybeCompressHistory() {
+        if (settings.compressOld !== "on") return;
+        const role = currentRole();
+        const keep = Math.max(1, settings.contextCount || 10);
+        if (role.messages.length <= keep) return;
+
+        const stale = role.messages.slice(0, role.messages.length - keep);
+        role.messages = role.messages.slice(-keep);
+
+        // 把旧对话压成一段文字（最多取每轮一句，避免超长）
+        const transcript = stale
+          .map((m) => `${m.self ? "我" : role.name || "对方"}：${msgText(m)}`)
+          .join("\n");
+
+        let summary = "";
+        // 远程模式：调一次便宜的接口做 50 字内总结；接口不通就退本地概括
+        if (settings.apiMode === "remote" && settings.apiUrl) {
+          try {
+            summary = await remoteSummarize(transcript);
+          } catch {
+            summary = localSummarize(role.name, stale);
+          }
+        } else {
+          summary = localSummarize(role.name, stale);
+        }
+        if (summary) {
+          role.memories.push({ text: "【旧聊摘要】" + summary, time: nowTime() });
+          // 长期记忆按上限保留最新
+          if (role.memories.length > settings.memoryLimit)
+            role.memories = role.memories.slice(-settings.memoryLimit);
+        }
+        persistAll();
+        renderChat();
+      }
+
+      // 本地兜底概括：取旧记录里的关键短句拼接，截到约 50 字
+      function localSummarize(name, stale) {
+        const lines = stale
+          .map((m) => msgText(m))
+          .filter(Boolean)
+          .slice(-6);
+        const text = lines.join("，");
+        return text.length > 50 ? text.slice(0, 50) + "…" : text;
+      }
+
+      // 远程摘要：复用当前接口，要求 50 字内总结
+      async function remoteSummarize(transcript) {
+        let url = settings.apiUrl.trim();
+        if (!/^https?:\/\//.test(url)) url = "https://" + url;
+        if (!/\/(chat|completions|messages)(\/|$)/.test(url))
+          url = url.replace(/\/$/, "") + "/v1/chat/completions";
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + settings.apiKey },
+          body: JSON.stringify({
+            model: settings.apiModel || undefined,
+            temperature: 0.3,
+            messages: [
+              { role: "system", content: "把下面这段对话用不超过50字总结成要点，只输出总结本身。" },
+              { role: "user", content: transcript },
+            ],
+          }),
+        });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const data = await resp.json();
+        return (data?.choices?.[0]?.message?.content || data?.choices?.[0]?.text || "").trim();
       }
 
       // 语音播放
@@ -10870,7 +11603,7 @@
             card.innerHTML = `
       <div class="mc-avatar">${avatarOf(role)}</div>
       <div class="mc-meta">
-        <div class="mc-row1"><span class="mc-name">${escapeHtml(role.name)}${role.pinned ? '<span class="mc-pin">📌</span>' : ""}${role.muted ? '<span class="mc-mute">🔕</span>' : ""}</span>
+        <div class="mc-row1"><span class="mc-name">${escapeHtml(role.name)}${role.pinned ? '<span class="mc-pin">📌</span>' : ""}${role.isOffline ? '<span class="mc-mute">📴</span>' : ""}</span>
           <span class="mc-time">${m ? escapeHtml(m.time) : ""}</span></div>
         <div class="mc-preview">${escapeHtml(previewText(m))}</div>
       </div>
@@ -10924,11 +11657,11 @@
         showScreen("chat");
       }
  
-      /* ---------- 新消息提示弹窗：被免打扰的角色不弹 ---------- */
+      /* ---------- 新消息提示弹窗：离线角色不弹 ---------- */
       let notifyTimer = null,
         notifyRoleId = null;
       function notifyNewMsg(role, text) {
-        if (!role || role.muted) return; // 免打扰：只记未读，不弹窗
+        if (!role || role.isOffline) return; // 离线：不接入 AI，也不弹新消息提示
         if (role.id === currentRoleId && $("screen-chat").classList.contains("active")) return; // 正在看这个聊天
         role.unread = (role.unread || 0) + 1;
         persistAll();
@@ -10987,6 +11720,14 @@
       });
  
       /* ---------- 消息页底部三栏：消息 / ＋发动态 / 朋友圈聚合流 ---------- */
+      function syncMomentEye() {
+        const btn = $("momentEyeToggle");
+        if (!btn) return;
+        const all = settings.momentEyeAll !== false;
+        btn.innerHTML = all ? EYE_OPEN_SVG : EYE_CLOSED_SVG;
+        btn.classList.toggle("off", !all);
+        btn.title = all ? "点开看所有人朋友圈；收起只看我自己" : "当前只看我自己的动态，点开可看所有人";
+      }
       function switchMsgTab(tab) {
         const showFeed = tab === "feed";
         $("msgListBox").style.display = showFeed ? "none" : "flex";
@@ -10994,58 +11735,241 @@
         $("tabMsg").classList.toggle("active", !showFeed);
         $("tabMoments").classList.toggle("active", showFeed);
         $("msgNavTitle").textContent = showFeed ? "朋友圈" : "消息";
-        if (showFeed) renderMomentFeed();
+        $("momentEyeToggle").style.display = showFeed ? "inline-flex" : "none";
+        if (showFeed) {
+          syncMomentEye();
+          renderMomentFeed();
+        }
       }
       $("tabMsg").addEventListener("click", () => switchMsgTab("msg"));
       $("tabMoments").addEventListener("click", () => switchMsgTab("feed"));
+      $("momentEyeToggle").addEventListener("click", () => {
+        settings.momentEyeAll = !(settings.momentEyeAll !== false);
+        persistAll();
+        syncMomentEye();
+        renderMomentFeed();
+        showToast(settings.momentEyeAll ? "已显示所有人的朋友圈" : "只看我自己的动态");
+      });
  
       // 发朋友圈弹窗：写文字 + 可选配图，发到「我的动态」
-      let postImg = "";
-      function openMomentPost() {
-        $("momentPostText").value = "";
-        postImg = "";
-        $("momentImgPreview").innerHTML = "";
+      // 发帖面板：postImages 最多 9 张；postAs = "me" 发自己动态，"role" 以当前 char 名义发
+      const MAX_MOMENT_IMGS = 9;
+      let postImages = [];
+      let postAs = "me";
+      let postSelectedIds = []; // 发帖时勾选可见的角色 id（最多 3 位）
+      const MAX_VISITORS = 3;
+      // 转发到朋友圈的预填草稿：{ text, image }
+      let postDraft = null;
+      // 生成 [min, max] 闭区间随机整数
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      // 新发动态：随机填充赞 / 评论 / 转发数（模拟自然互动量）
+      function randomStats() {
+        return {
+          likes: randInt(0, 128),
+          comments: randInt(0, 36),
+          shares: randInt(0, 12),
+        };
+      }
+      function renderPostPreview() {
+        const box = $("momentImgPreview");
+        box.innerHTML = "";
+        postImages.forEach((url, i) => {
+          const cell = document.createElement("div");
+          cell.className = "post-img-cell";
+          cell.innerHTML = `<img src="${url}" alt="配图"><button type="button" class="post-img-del" data-i="${i}" aria-label="删除配图">✕</button>`;
+          cell.querySelector(".post-img-del").addEventListener("click", (e) => {
+            e.stopPropagation();
+            postImages.splice(i, 1);
+            renderPostPreview();
+          });
+          box.appendChild(cell);
+        });
+      }
+      // 渲染「谁可以看」角色多选 chip
+      function renderVisiblePicker() {
+        const box = $("postVisibleList");
+        if (!box) return;
+        box.innerHTML = "";
+        if (!roles.length) {
+          box.innerHTML = '<span style="font-size:12px;color:var(--text-sub)">还没有可 @ 的角色</span>';
+          return;
+        }
+        roles.forEach((role) => {
+          const on = postSelectedIds.includes(role.id);
+          const av = role.avatar
+            ? `<span class="vc-av"><img src="${role.avatar}" alt=""></span>`
+            : `<span class="vc-av">${escapeHtml((role.name || "?").slice(0, 1))}</span>`;
+          const chip = document.createElement("div");
+          chip.className = "visible-chip" + (on ? " on" : "");
+          chip.innerHTML = `${av}<span>${escapeHtml(role.name)}</span>`;
+          chip.addEventListener("click", () => {
+            const idx = postSelectedIds.indexOf(role.id);
+            if (idx >= 0) {
+              postSelectedIds.splice(idx, 1);
+            } else {
+              if (postSelectedIds.length >= MAX_VISITORS) {
+                showToast(`最多只能勾选 ${MAX_VISITORS} 位角色`);
+                return;
+              }
+              postSelectedIds.push(role.id);
+            }
+            renderVisiblePicker();
+          });
+          box.appendChild(chip);
+        });
+      }
+      function openMomentPost(as, draft) {
+        postAs = as === "role" ? "role" : "me";
+        postImages = [];
+        postSelectedIds = [];
+        postDraft = draft || null;
+        $("momentPostText").value = postDraft && postDraft.text ? postDraft.text : "";
+        $("momentPostTitle").textContent = postAs === "role" ? `以 ${currentRole().name} 的名义发动态` : "发朋友圈";
+        if (postDraft && postDraft.image) postImages = [postDraft.image];
+        renderPostPreview();
+        renderVisiblePicker();
         $("momentPostSheet").classList.add("show");
       }
       function closeMomentPost() {
         $("momentPostSheet").classList.remove("show");
       }
-      $("tabMomentAdd").addEventListener("click", openMomentPost);
+      $("tabMomentAdd").addEventListener("click", () => openMomentPost("me"));
       $("momentPostCancel").addEventListener("click", closeMomentPost);
       if ($("momentPostMask")) $("momentPostMask").addEventListener("click", closeMomentPost);
       $("momentImgPick").addEventListener("click", () => $("momentImgFile").click());
       $("momentImgFile").addEventListener("change", () => {
-        const file = $("momentImgFile").files[0];
-        if (!file) return;
-        readSkinImage(file, 360, (url) => {
-          postImg = url;
-          $("momentImgPreview").innerHTML = `<img src="${url}">`;
-        });
+        const files = Array.from($("momentImgFile").files || []);
         $("momentImgFile").value = "";
+        if (!files.length) return;
+        const remain = MAX_MOMENT_IMGS - postImages.length;
+        if (remain <= 0) { showToast(`最多上传 ${MAX_MOMENT_IMGS} 张图片`); return; }
+        files.slice(0, remain).forEach((file) => {
+          readSkinImage(file, 360, (url) => {
+            if (url && postImages.length < MAX_MOMENT_IMGS) {
+              postImages.push(url);
+              renderPostPreview();
+            }
+          });
+        });
       });
       $("momentImgClear").addEventListener("click", () => {
-        postImg = "";
-        $("momentImgPreview").innerHTML = "";
+        postImages = [];
+        renderPostPreview();
       });
       $("momentPostSend").addEventListener("click", () => {
         const text = $("momentPostText").value.trim();
-        if (!text && !postImg) {
+        if (!text && !postImages.length) {
           showToast("写点什么或选张图再发");
           return;
         }
-        myMoments.unshift({
-          id: "m_" + Date.now(),
+        const moment = {
+          id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
           text,
-          image: postImg,
+          images: postImages.slice(0, MAX_MOMENT_IMGS),
           time: nowTime(),
-          likes: 0,
           liked: false,
-        });
+          visitors: postAs === "me" ? postSelectedIds.slice(0, MAX_VISITORS) : [],
+          replies: [],
+          ...randomStats(),
+        };
+        // 兼容旧单图字段：第一张图同时写入 image，旧渲染逻辑不裂图
+        moment.image = moment.images[0] || "";
+        if (postAs === "role") {
+          const role = currentRole();
+          if (!Array.isArray(role.moments)) role.moments = [];
+          role.moments.unshift(moment);
+        } else {
+          myMoments.unshift(moment);
+        }
         persistAll();
         closeMomentPost();
+        renderMoments();
+        renderMomentFeed();
         switchMsgTab("feed");
-        showToast("已发到朋友圈");
+        // 仅我发的动态、且勾选了角色：定向触发角色评论（未勾选不发请求）
+        if (postAs === "me" && moment.visitors.length) scheduleRoleComments(moment);
+        showToast(postAs === "role" ? "已替 TA 发布动态" : "已发到朋友圈");
       });
+
+      // ===== 朋友圈定向互动：按勾选角色逐个请求评论，结果入库 =====
+      const MOMENT_MOCK = [
+        "这条朋友圈好赞！",
+        "看到啦，说得太对了～",
+        "支持一下，今天也要开心呀",
+        "哈哈我也想发一条",
+        "羡慕了，下次一起？",
+      ];
+      // 调用单个角色对朋友圈发表评论；返回 { text, ok }
+      async function apiRoleComment(role, moment) {
+        const nickname = (role.persona && role.persona.callMe) || "你";
+        const personality = (role.persona && role.persona.personality) || "随和自然";
+        const imageNote = moment.images && moment.images.length ? "（这条动态还附带了配图）" : "";
+        const system = `你现在扮演${role.name}。你的性格设定是：${personality}。你称呼用户为：${nickname}。`;
+        const user = `你的朋友（也就是我）刚刚发了一条朋友圈${imageNote}，内容是：'${moment.text || "（仅配图）"}'。请你根据你的性格，给出一个简短的点赞和评论（严格限制在50字以内，只输出评论内容，不要加多余的说明）。`;
+        if (settings.apiMode !== "remote" || !settings.apiUrl) {
+          return { text: MOMENT_MOCK[randInt(0, MOMENT_MOCK.length - 1)], ok: false };
+        }
+        try {
+          let url = settings.apiUrl.trim();
+          if (!/^https?:\/\//.test(url)) url = "https://" + url;
+          if (!/\/(chat|completions|messages)(\/|$)/.test(url))
+            url = url.replace(/\/$/, "") + "/v1/chat/completions";
+          const messages = [
+            { role: "system", content: system },
+            { role: "user", content: user },
+          ];
+          const resp = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: "Bearer " + settings.apiKey },
+            body: JSON.stringify({
+              model: settings.apiModel || undefined,
+              temperature: Number(settings.temperature) || 0.7,
+              messages,
+            }),
+          });
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const data = await resp.json();
+          let text = data?.choices?.[0]?.message?.content || data?.choices?.[0]?.text || "";
+          text = String(text).replace(/^[\s"「『]+|[\s"」』]+$/g, "").slice(0, 50);
+          if (!text) throw new Error("返回内容为空");
+          return { text, ok: true };
+        } catch (e) {
+          return { text: MOMENT_MOCK[randInt(0, MOMENT_MOCK.length - 1)], ok: false };
+        }
+      }
+      // 把角色留言写入动态评论区并持久化；已留言过的角色不重复入库
+      function pushRoleComment(moment, role, text) {
+        if (!Array.isArray(moment.replies)) moment.replies = [];
+        if (moment.replies.some((c) => c.roleId === role.id)) return;
+        moment.replies.push({
+          roleId: role.id,
+          name: role.name,
+          avatar: role.avatar || "",
+          text,
+          time: nowTime(),
+        });
+        persistAll();
+        renderMoments();
+        renderMomentFeed();
+      }
+      // 串行队列逐个请求；每个角色随机延迟 5-20 秒，避免秒回与并发限流
+      async function scheduleRoleComments(moment) {
+        const targets = (moment.visitors || [])
+          .map((id) => roles.find((r) => r.id === id))
+          .filter(Boolean);
+        if (!targets.length) return;
+        let chain = Promise.resolve();
+        targets.forEach((role) => {
+          chain = chain.then(async () => {
+            await sleep(randInt(5, 20) * 1000);
+            const res = await apiRoleComment(role, moment);
+            pushRoleComment(moment, role, res.text);
+          });
+        });
+      }
  
       // 聊天页右上角 ⋯：直接进入完整记忆页；角色名 / 签名分开设色在记忆页内
       function fillChatColorPickers() {
@@ -11111,24 +12035,54 @@
       /* ==================================================================
    九、朋友圈：列表 + 点赞
 ================================================================== */
-      // 单条朋友圈卡片（单人页 / 聚合流复用）；author = { avatar, name, mine }
-      function buildMomentCard(m, author, onLike) {
+      // 单条朋友圈卡片（单人页 / 聚合流复用）；author = { avatar, name, mine, frameThem, role }
+      function momentImages(m) {
+        const arr = Array.isArray(m.images) ? m.images.filter(Boolean) : [];
+        if (m.image) arr.unshift(m.image);
+        return [...new Set(arr)];
+      }
+      // 统一简笔画（线框）图标，stroke=currentColor 随主题色
+      const SVG_HEART = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S4.5 16 2.8 11.6C1.4 8 3.6 4.3 7 4.3c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.7 4.2 7.3C19.5 16 12 20.5 12 20.5z"/></svg>`;
+      const SVG_COMMENT = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8 8 0 0 1-8 8H4l1.8-3.5A8 8 0 1 1 21 11.5z"/><line x1="8" y1="11.5" x2="16" y2="11.5"/></svg>`;
+      const SVG_SHARE = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 10V8.5A3.5 3.5 0 0 1 7 5h13.5"/><path d="M7 21.5 3.5 18 7 14.5"/><path d="M20.5 14v1.5A3.5 3.5 0 0 1 17 19H3.5"/></svg>`;
+      function buildMomentCard(m, author, onLike, onClose) {
         const card = document.createElement("div");
         card.className = "card moment";
+        if (!m.id) m.id = "m_" + (Date.now() + Math.random().toString(36).slice(2, 7));
+        const images = momentImages(m);
         const avHTML = author.avatar
           ? `<img src="${author.avatar}" alt="">`
           : escapeHtml((author.name || "?").slice(0, 1));
+        const gridClass = images.length > 1 ? "moment-imgs multi" : "moment-imgs single";
+        const gridHTML = images.length
+          ? `<div class="${gridClass}">${images.map((src, i) => `<img class="moment-img" src="${src}" data-idx="${i}" alt="动态配图">`).join("")}</div>`
+          : "";
+        const plainText = (m.text || "").trim();
+        // 短且单行的文本居中；多行 / 较长文本保持左对齐
+        const textCenter = plainText.length > 0 && plainText.length <= 14 && !plainText.includes("\n");
+        const replies = Array.isArray(m.replies) ? m.replies : [];
+        const commentCount = replies.length || m.comments || 0;
+        const repliesHTML = replies.length
+          ? `<div class="moment-comments">${replies.map((c) => {
+              return `<div class="moment-comment"><div class="reply-body"><span class="reply-name">${escapeHtml(c.name || "")}</span><span class="reply-text">${escapeHtml(c.text || "")}</span></div></div>`;
+            }).join("")}</div>`
+          : "";
         card.innerHTML = `
+      <button type="button" class="moment-close" title="${author.mine ? "删除这条动态" : "不看这条动态"}" aria-label="关闭">✕</button>
       <div class="moment-top">
         <div class="moment-avatar${author.mine ? " mine" : ""}">${avHTML}</div>
         <div><div class="moment-name">${escapeHtml(author.name)}</div><div class="moment-time">${m.time || ""}</div></div>
       </div>
-      <div class="moment-text">${escapeHtml(m.text || "")}</div>
-      ${m.image ? `<img class="moment-img" src="${m.image}">` : ""}
-      <div class="like-btn ${m.liked ? "liked" : ""}">${m.liked ? "❤" : "♡"} ${m.likes || 0} 赞</div>`;
+      ${m.text ? `<div class="moment-text${textCenter ? " center" : ""}">${escapeHtml(m.text)}</div>` : ""}
+      ${gridHTML}
+      <div class="moment-stats">
+        <button type="button" class="like-btn ${m.liked ? "liked" : ""}" title="赞">${SVG_HEART} <span>${m.likes || 0}</span></button>
+        <div class="moment-stat" title="评论">${SVG_COMMENT} <span>${commentCount}</span></div>
+        <div class="moment-stat" title="转发">${SVG_SHARE} <span>${m.shares || 0}</span></div>
+      </div>
+      ${repliesHTML}`;
         const avEl = card.querySelector(".moment-avatar");
         if (avEl && !author.mine) {
-          // 聚合流里每个角色单独套自己的框，不跟随当前角色
           // 聚合流里每个角色单独套自己的框，不跟随当前角色；无框显式 none
           avEl.style.setProperty("--skin-frame-them", author.frameThem ? `url("${author.frameThem}")` : "none");
         }
@@ -11138,45 +12092,99 @@
           persistAll();
           onLike();
         });
+        if (images.length) {
+          card.querySelectorAll(".moment-img").forEach((img) => {
+            img.addEventListener("click", () => {
+              openMomentViewer(images, Number(img.dataset.idx) || 0);
+            });
+          });
+        }
+        const closeBtn = card.querySelector(".moment-close");
+        if (closeBtn && typeof onClose === "function") {
+          closeBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            onClose(m, author);
+          });
+        }
         return card;
+      }
+      // 关闭一条动态：user 弹「是否删除当前动态」直接删除；char 弹「是否永久不看TA的这条当前动态」隐藏
+      function handleMomentClose(m, author) {
+        if (author.mine) {
+          if (!confirm("是否删除当前动态？")) return;
+          const idx = myMoments.findIndex((x) => x.id === m.id);
+          if (idx >= 0) myMoments.splice(idx, 1);
+          persistAll();
+          showToast("已删除这条动态");
+          renderMoments();
+          renderMomentFeed();
+          return;
+        }
+        const role = author.role || roles.find((r) => r.id === author.roleId);
+        if (!role) return;
+        if (!confirm("是否永久不看TA的这条当前动态？")) return;
+        if (!Array.isArray(role.hiddenMoments)) role.hiddenMoments = [];
+        if (!role.hiddenMoments.includes(m.id)) role.hiddenMoments.push(m.id);
+        persistAll();
+        showToast("已不再显示这条动态");
+        renderMoments();
+        renderMomentFeed();
       }
       // 单人朋友圈（名片进入）：只看当前这个 TA
       function renderMoments() {
         const role = currentRole();
-        const moments = role.moments || [];
+        const moments = (role.moments || []).filter((m) => !(role.hiddenMoments || []).includes(m.id));
         const box = $("momentList");
         if ($("momentsTitle")) $("momentsTitle").textContent = `${role.name}的朋友圈`;
+        // 独立背景：没设就透出主页背景；设了优先级高于主页背景
+        const scr = $("screen-moments");
+        if (scr) {
+          if (role.momentBg) {
+            scr.style.backgroundImage = `url("${role.momentBg}")`;
+            scr.style.backgroundSize = "cover";
+            scr.style.backgroundPosition = "center center";
+            scr.style.backgroundRepeat = "no-repeat";
+          } else {
+            scr.style.backgroundImage = "";
+          }
+        }
         box.innerHTML = "";
         if (!moments.length) {
           box.innerHTML = '<div class="card" style="color:var(--text-sub)">还没有动态</div>';
           return;
         }
-        const author = { avatar: role.avatar, name: role.name };
+        const author = { avatar: role.avatar, name: role.name, role };
         moments.forEach((m) =>
-          box.appendChild(buildMomentCard(m, author, renderMoments)),
+          box.appendChild(buildMomentCard(m, author, renderMoments, handleMomentClose)),
         );
       }
       // 聚合朋友圈（消息页「朋友圈」栏）：我的动态 + 所有角色动态混排
+      // 眼睛关闭时只展示我自己发的动态（mine），不显示各 char 的动态
       function renderMomentFeed() {
         const box = $("momentFeedBox");
         if (!box) return;
         box.innerHTML = "";
+        const showAll = settings.momentEyeAll !== false;
         const me = { avatar: settings.myAvatar || "", name: "我", mine: true };
         const entries = [];
         (myMoments || []).forEach((m) => entries.push({ m, author: me }));
-        roles.forEach((role) => {
-          (role.moments || []).forEach((m) =>
-            entries.push({ m, author: { avatar: role.avatar, name: role.name, frameThem: role.frameThem } }),
-          );
-        });
+        if (showAll) {
+          roles.forEach((role) => {
+            const hidden = role.hiddenMoments || [];
+            (role.moments || []).forEach((m) => {
+              if (hidden.includes(m.id)) return;
+              entries.push({ m, author: { avatar: role.avatar, name: role.name, frameThem: role.frameThem, role } });
+            });
+          });
+        }
         // 按时间倒序（time 为 HH:MM 字符串），新的在上面
         entries.sort((a, b) => (b.m.time || "").localeCompare(a.m.time || ""));
         if (!entries.length) {
-          box.innerHTML = '<div class="card" style="color:var(--text-sub)">还没有好友动态</div>';
+          box.innerHTML = `<div class="card" style="color:var(--text-sub)">${showAll ? "还没有好友动态" : "还没有你自己的动态"}</div>`;
           return;
         }
         entries.forEach(({ m, author }) =>
-          box.appendChild(buildMomentCard(m, author, renderMomentFeed)),
+          box.appendChild(buildMomentCard(m, author, renderMomentFeed, handleMomentClose)),
         );
       }
  
@@ -11192,18 +12200,21 @@
             '<div class="card" style="color:var(--text-sub);grid-column:1/-1">点右上角 ＋ 导入图片</div>';
           return;
         }
-        assets.forEach((a) => {
-          const url = URL.createObjectURL(a.blob);
+        // 收藏置顶：收藏的在前，组内按收藏时间倒序（最新收藏排第一）；未收藏保持原序
+        const sorted = [...assets].sort((a, b) => {
+          const fa = a.fav ? 1 : 0, fb = b.fav ? 1 : 0;
+          if (fa !== fb) return fb - fa;
+          if (a.fav && b.fav) return (b.favAt || 0) - (a.favAt || 0);
+          return 0;
+        });
+        const galleryUrls = sorted.map((a) => URL.createObjectURL(a.blob));
+        sorted.forEach((a, i) => {
+          const url = galleryUrls[i];
           const item = document.createElement("div");
           item.className = "gallery-item";
-          item.innerHTML = `<img src="${url}" alt="相册图"><button class="gallery-del" data-id="${a.id}">✕</button>`;
+          item.innerHTML = `<img src="${url}" alt="相册图">${a.fav ? '<span class="gallery-fav">★</span>' : ""}`;
           item.querySelector("img").addEventListener("click", () => {
-            $("imgOverlayImg").src = url;
-            $("imgOverlay").classList.add("show");
-          });
-          item.querySelector(".gallery-del").addEventListener("click", async () => {
-            await idbDel(a.id);
-            renderGallery();
+            openMomentViewer(galleryUrls, i, "gallery", sorted);
           });
           box.appendChild(item);
         });
@@ -11212,6 +12223,192 @@
       $("imgOverlayClose").addEventListener("click", () => $("imgOverlay").classList.remove("show"));
       $("imgOverlay").addEventListener("click", (e) => {
         if (e.target === $("imgOverlay")) $("imgOverlay").classList.remove("show");
+      });
+
+      /* ===== 通用全屏沉浸大图预览（朋友圈 / 相册复用） ===== */
+      let mvImages = [];
+      let mvItems = [];
+      let mvIndex = 0;
+      let mvSource = "moment"; // "moment" 朋友圈 | "gallery" 相册
+      let mvUiHidden = false; // 沉浸看图：true 时隐藏所有控件，只留大图
+      function setMvUiHidden(hide) {
+        mvUiHidden = hide;
+        $("momentViewer").classList.toggle("ui-hidden", hide);
+        $("eyeOpen").style.display = hide ? "none" : "";
+        $("eyeClose").style.display = hide ? "" : "none";
+      }
+      function mvRenderDots() {
+        const dots = $("mvDots");
+        dots.innerHTML = "";
+        mvImages.forEach((_, i) => {
+          const d = document.createElement("span");
+          d.className = "mv-dot" + (i === mvIndex ? " active" : "");
+          dots.appendChild(d);
+        });
+      }
+      function mvUpdateMeta() {
+        $("mvCount").textContent = `${mvIndex + 1}/${mvImages.length}`;
+        mvRenderDots();
+        const prev = $("mvPrev"), next = $("mvNext");
+        if (prev) prev.classList.toggle("disabled", mvIndex <= 0);
+        if (next) next.classList.toggle("disabled", mvIndex >= mvImages.length - 1);
+        refreshMvFav();
+        refreshMvDel();
+      }
+      function refreshMvFav() {
+        const btn = $("mvFav");
+        const item = mvItems[mvIndex];
+        if (mvSource !== "gallery" || !item) {
+          btn.style.display = "none";
+          btn.classList.remove("faved");
+          return;
+        }
+        btn.style.display = "";
+        btn.classList.toggle("faved", !!item.fav);
+      }
+      function refreshMvDel() {
+        const btn = $("mvDel");
+        const item = mvItems[mvIndex];
+        btn.style.display = mvSource === "gallery" && item ? "" : "none";
+      }
+      function mvGoTo(idx) {
+        if (idx < 0 || idx >= mvImages.length || idx === mvIndex) return;
+        mvIndex = idx;
+        $("mvTrack").scrollTo({ left: $("mvTrack").clientWidth * idx, behavior: "smooth" });
+        mvUpdateMeta();
+      }
+      function openMomentViewer(images, index, source, items = []) {
+        if (!images || !images.length) return;
+        mvImages = images;
+        mvItems = items || [];
+        mvSource = source === "gallery" ? "gallery" : "moment";
+        mvIndex = Math.max(0, Math.min(index, images.length - 1));
+        const track = $("mvTrack");
+        track.innerHTML = "";
+        images.forEach((src) => {
+          const slide = document.createElement("div");
+          slide.className = "mv-slide";
+          const img = document.createElement("img");
+          img.src = src;
+          img.alt = "动态大图";
+          slide.appendChild(img);
+          track.appendChild(slide);
+        });
+        mvUpdateMeta();
+        setMvUiHidden(false);
+        $("momentViewer").classList.add("show");
+        document.body.style.overflow = "hidden";
+        // 定位到初始索引
+        requestAnimationFrame(() => {
+          track.scrollLeft = track.clientWidth * mvIndex;
+        });
+      }
+      function closeMomentViewer() {
+        $("momentViewer").classList.remove("show");
+        document.body.style.overflow = "";
+        if (mvSource === "gallery") renderGallery();
+      }
+      $("mvClose").addEventListener("click", closeMomentViewer);
+      $("mvEye").addEventListener("click", (e) => { e.stopPropagation(); setMvUiHidden(true); });
+      $("mvTrack").addEventListener("dblclick", () => setMvUiHidden(false));
+      // 左右轻扫切图（闭眼隐藏控件后依然可用）
+      let swipeX = null, swipeY = null;
+      $("mvTrack").addEventListener("pointerdown", (e) => {
+        swipeX = e.clientX;
+        swipeY = e.clientY;
+      });
+      $("mvTrack").addEventListener("pointerup", (e) => {
+        if (swipeX === null) return;
+        const dx = e.clientX - swipeX;
+        const dy = e.clientY - swipeY;
+        swipeX = null; swipeY = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          if (dx < 0) mvGoTo(mvIndex + 1);
+          else mvGoTo(mvIndex - 1);
+        }
+      });
+      $("mvTrack").addEventListener("pointercancel", () => { swipeX = null; swipeY = null; });
+      $("mvPrev").addEventListener("click", (e) => { e.stopPropagation(); mvGoTo(mvIndex - 1); });
+      $("mvNext").addEventListener("click", (e) => { e.stopPropagation(); mvGoTo(mvIndex + 1); });
+      $("momentViewer").addEventListener("click", (e) => {
+        if (e.target === $("momentViewer")) closeMomentViewer();
+      });
+      $("mvTrack").addEventListener("scroll", () => {
+        const track = $("mvTrack");
+        const idx = Math.round(track.scrollLeft / track.clientWidth);
+        if (idx !== mvIndex && idx >= 0 && idx < mvImages.length) {
+          mvIndex = idx;
+          mvUpdateMeta();
+        }
+      });
+      $("mvFav").addEventListener("click", async () => {
+        if (mvSource !== "gallery") return;
+        const item = mvItems[mvIndex];
+        if (!item) return;
+        item.fav = !item.fav;
+        item.favAt = item.fav ? Date.now() : 0;
+        await idbPut(item);
+        refreshMvFav();
+        showToast(item.fav ? "已收藏，置顶到相册" : "已取消收藏");
+      });
+      $("mvShare").addEventListener("click", () => showToast("分享功能开发中"));
+      async function deleteCurrentMv() {
+        if (mvSource !== "gallery") return;
+        const item = mvItems[mvIndex];
+        if (!item) return;
+        if (!confirm("确定删除这张图片吗？")) return;
+        await idbDel(item.id);
+        mvImages.splice(mvIndex, 1);
+        mvItems.splice(mvIndex, 1);
+        if (!mvImages.length) {
+          closeMomentViewer();
+          return;
+        }
+        if (mvIndex >= mvImages.length) mvIndex = mvImages.length - 1;
+        const track = $("mvTrack");
+        track.innerHTML = "";
+        mvImages.forEach((src) => {
+          const slide = document.createElement("div");
+          slide.className = "mv-slide";
+          const img = document.createElement("img");
+          img.src = src;
+          img.alt = "动态大图";
+          slide.appendChild(img);
+          track.appendChild(slide);
+        });
+        mvUpdateMeta();
+        requestAnimationFrame(() => { track.scrollLeft = track.clientWidth * mvIndex; });
+        renderGallery();
+      }
+      $("mvDel").addEventListener("click", deleteCurrentMv);
+      $("mvDownload").addEventListener("click", async () => {
+        const src = mvImages[mvIndex];
+        if (!src) return;
+        try {
+          // 走 fetch 取 Blob 防跨域；dataURL 直接复用
+          let blob;
+          if (/^data:/.test(src)) {
+            const res = await fetch(src);
+            blob = await res.blob();
+          } else {
+            const res = await fetch(src, { mode: "cors" });
+            if (!res.ok) throw new Error("download failed");
+            blob = await res.blob();
+          }
+          // 生成本地可下载链接（webview 内长按保存）
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          const prefix = mvSource === "gallery" ? "gallery" : "moment";
+          a.download = `${prefix}_${mvIndex + 1}.jpg`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          showToast("图片已准备好，请长按保存至相册");
+        } catch (err) {
+          showToast("图片已准备好，请长按保存至相册");
+        }
       });
       $("galleryAdd").addEventListener("click", () => $("galleryFile").click());
       $("galleryFile").addEventListener("change", async () => {
@@ -11340,95 +12537,245 @@
       /* ==================================================================
    十二、音乐：导入 / 播放 / 上下首 / 进度（音频存 IndexedDB）
 ================================================================== */
+      /* 说明：本原型运行在浏览器（file://）环境，没有原生 App 的运行时权限弹窗。
+         读取本地音频的授权入口即右上角 ＋ 触发的 <input type="file" accept="audio/*">：
+         用户主动选中文件后，浏览器授予本次读取权限，文件以 Blob 存入 IndexedDB 持久化；
+         播放时用 URL.createObjectURL(blob) 喂给 <audio>，音量默认 1（未静音）。 */
+      const MAX_SONGS = 10;
       let songs = [],
-        songIdx = 0,
-        audio = new Audio();
+        songIdx = 0;
+      const audio = new Audio();
+      let currentUrl = null; // 当前 blob:URL，切换/删除时回收
+      let loopMode = settings.loopMode === "one" ? "one" : "list"; // list 列表循环 / one 单曲循环
+      const AUDIO_RE = /\.(mp3|wav|m4a|ogg|oga|flac|aac|opus|webm)$/i;
+
+      function renderCover() {
+        const img = $("coverImg"), note = $("coverNote"), cover = $("musicCover");
+        if (settings.musicCover) {
+          img.src = settings.musicCover;
+          img.style.display = "";
+          note.parentElement.style.display = "none";
+        } else {
+          img.style.display = "none";
+          note.parentElement.style.display = "";
+        }
+        // 唱片封面图同时作为音乐页背景，优先于主页背景
+        setLayerBg("musicBg", settings.musicCover || "");
+      }
+      function renderLoopBtn() {
+        const btn = $("loopBtn");
+        btn.textContent = loopMode === "one" ? "🔂" : "🔁";
+        btn.classList.toggle("on", loopMode === "one");
+        btn.title = loopMode === "one" ? "单曲循环" : "列表循环";
+      }
+
       async function loadSongs() {
         const assets = (await idbAll()).filter((a) => a.kind === "audio");
         songs = assets;
+        if (songIdx > songs.length - 1) songIdx = Math.max(0, songs.length - 1);
         renderMusicList();
         renderMusicMeta();
+        renderCover();
+        renderLoopBtn();
+        syncPlayBtn();
       }
       function renderMusicMeta() {
+        const title = $("musicTitle"), artist = $("musicArtist");
         if (!songs.length) {
-          $("musicTitle").textContent = "暂无歌曲";
-          $("musicArtist").textContent = "导入本地音频收听";
+          title.textContent = "暂无歌曲";
+          artist.textContent = "导入本地音频收听";
+          $("musicProgress").style.width = "0%";
           return;
         }
         const s = songs[songIdx];
-        $("musicTitle").textContent = s.name.replace(/\.[^.]+$/, "");
-        $("musicArtist").textContent = "本地音频";
+        title.textContent = s.name.replace(/\.[^.]+$/, "");
+        artist.textContent = "本地音频";
       }
       function renderMusicList() {
         const box = $("musicList");
         box.innerHTML = "";
         if (!songs.length) {
           box.innerHTML =
-            '<div style="font-size:13px;color:var(--text-sub)">暂无歌曲，点右上角 ＋ 导入</div>';
+            '<div style="font-size:13px;color:var(--text-sub)">暂无歌曲，点右上角 ＋ 导入（最多 ' + MAX_SONGS + ' 首）</div>';
           return;
         }
         songs.forEach((s, i) => {
           const item = document.createElement("div");
-          item.className = "music-list-item";
+          item.className = "music-list-item" + (i === songIdx ? " playing" : "");
           item.innerHTML = `<span class="row-icon">♪</span><div class="info"><div class="t">${escapeHtml(s.name)}</div></div><span class="meta" style="font-size:12px;color:var(--text-sub)">${i === songIdx ? "播放中" : ""}</span>`;
+
+          // 单击播放
           item.addEventListener("click", () => {
-            songIdx = i;
-            playCurrent();
+            if (item._suppressClick) { item._suppressClick = false; return; }
+            playSong(i);
           });
+
+          // 长按删除：pointer 事件统一覆盖触屏与鼠标，按压 500ms 触发
+          let pressTimer = null;
+          const clearPress = () => {
+            clearTimeout(pressTimer);
+            pressTimer = null;
+            item.classList.remove("music-longpress");
+          };
+          const startPress = () => {
+            item.classList.add("music-longpress");
+            pressTimer = setTimeout(() => {
+              clearPress();
+              item._suppressClick = true; // 阻止松手后的单击播放
+              deleteSong(i);
+            }, 500);
+          };
+          item.addEventListener("pointerdown", startPress);
+          item.addEventListener("pointerup", clearPress);
+          item.addEventListener("pointercancel", clearPress);
+          item.addEventListener("pointerleave", clearPress);
+          item.addEventListener("contextmenu", (e) => e.preventDefault());
+
           box.appendChild(item);
         });
       }
-      async function playCurrent() {
+      function setAudioSource(blob) {
+        if (currentUrl) URL.revokeObjectURL(currentUrl);
+        currentUrl = blob ? URL.createObjectURL(blob) : null;
+        audio.src = currentUrl || "";
+      }
+      function syncPlayBtn() {
+        $("playBtn").textContent = audio.paused ? "▶" : "⏸";
+        const cover = $("musicCover");
+        const playing = !audio.paused && songs.length > 0;
+        if (playing) {
+          cover.classList.add("spinning");
+          cover.style.animationPlayState = "running";
+        } else {
+          // 暂停时保留动画并停在当前角度，而不是回到起点；无曲目时移除旋转 class
+          cover.style.animationPlayState = "paused";
+          if (!audio.src) cover.classList.remove("spinning");
+        }
+      }
+      function onPlayError() {
+        showToast("无法播放该音频文件");
+        audio.pause();
+        syncPlayBtn();
+        $("musicProgress").style.width = "0%";
+      }
+      async function playSong(idx) {
         if (!songs.length) return;
+        songIdx = (idx + songs.length) % songs.length;
         const s = songs[songIdx];
-        audio.src = URL.createObjectURL(s.blob);
-        await audio.play();
+        setAudioSource(s.blob);
         renderMusicMeta();
         renderMusicList();
+        try {
+          await audio.play();
+        } catch {
+          onPlayError();
+          return;
+        }
+        syncPlayBtn();
+      }
+      async function deleteSong(i) {
+        const s = songs[i];
+        if (!s) return;
+        if (!confirm("确定删除该音乐吗？")) return;
+        const wasCurrent = i === songIdx;
+        await idbDel(s.id);
+        if (wasCurrent) {
+          audio.pause();
+          if (currentUrl) URL.revokeObjectURL(currentUrl);
+          currentUrl = null;
+          audio.src = "";
+        }
+        await loadSongs();
+        if (!songs.length) {
+          setAudioSource(null);
+        }
+        showToast("已删除");
       }
       $("musicAdd").addEventListener("click", () => $("musicFile").click());
       $("musicFile").addEventListener("change", async () => {
-        for (const file of $("musicFile").files) {
+        const files = Array.from($("musicFile").files || []);
+        $("musicFile").value = "";
+        if (!files.length) return;
+        const room = MAX_SONGS - songs.length;
+        if (room <= 0) {
+          showToast("最多只能导入" + MAX_SONGS + "首本地音乐");
+          return;
+        }
+        let accepted = 0, skipped = 0;
+        for (const file of files) {
+          if (accepted >= room) {
+            showToast("最多只能导入" + MAX_SONGS + "首本地音乐");
+            break;
+          }
+          const okType = /^audio\//.test(file.type) || AUDIO_RE.test(file.name);
+          if (!okType) { skipped++; continue; }
+          const defName = file.name.replace(/\.[^.]+$/, "");
+          let custom = prompt("给这首音乐起个名字：", defName);
+          custom = (custom || "").trim();
+          const finalName = custom || defName;
           await idbPut({
             id: "aud_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
             kind: "audio",
-            name: file.name,
+            name: finalName,
             blob: file,
           });
+          accepted++;
         }
-        $("musicFile").value = "";
         await loadSongs();
-        showToast("歌曲已导入");
+        if (skipped) showToast("有" + skipped + "个文件格式不支持，已跳过");
+        else if (accepted) showToast("歌曲已导入");
+        else showToast("未导入可用音频");
       });
       $("playBtn").addEventListener("click", () => {
-        if (!songs.length) return;
+        if (!songs.length) { showToast("暂无歌曲，请先导入"); return; }
+        if (!audio.src) { playSong(songIdx); return; }
         if (audio.paused) {
-          audio.play();
-          $("playBtn").textContent = "⏸";
+          audio.play().then(() => syncPlayBtn()).catch(onPlayError);
         } else {
           audio.pause();
-          $("playBtn").textContent = "▶";
         }
+        syncPlayBtn();
       });
       $("nextBtn").addEventListener("click", () => {
-        if (songs.length) {
-          songIdx = (songIdx + 1) % songs.length;
-          playCurrent();
-        }
+        if (!songs.length) { showToast("暂无歌曲，请先导入"); return; }
+        playSong(songIdx + 1);
       });
       $("prevBtn").addEventListener("click", () => {
-        if (songs.length) {
-          songIdx = (songIdx - 1 + songs.length) % songs.length;
-          playCurrent();
-        }
+        if (!songs.length) { showToast("暂无歌曲，请先导入"); return; }
+        playSong(songIdx - 1);
+      });
+      $("loopBtn").addEventListener("click", () => {
+        loopMode = loopMode === "one" ? "list" : "one";
+        settings.loopMode = loopMode;
+        persistAll();
+        renderLoopBtn();
+        showToast(loopMode === "one" ? "单曲循环" : "列表循环");
+      });
+      $("musicCover").addEventListener("dblclick", () => $("coverFile").click());
+      $("coverFile").addEventListener("change", () => {
+        const file = $("coverFile").files[0];
+        $("coverFile").value = "";
+        if (!file) return;
+        compressImage(file, (url) => {
+          settings.musicCover = url;
+          persistAll();
+          renderCover();
+          showToast("封面已更新");
+        });
       });
       audio.addEventListener("timeupdate", () => {
         if (audio.duration) $("musicProgress").style.width = (audio.currentTime / audio.duration) * 100 + "%";
       });
+      audio.addEventListener("error", () => {
+        if (songs.length) onPlayError();
+      });
       audio.addEventListener("ended", () => {
-        if (songs.length) {
-          songIdx = (songIdx + 1) % songs.length;
-          playCurrent();
+        if (!songs.length) return;
+        if (loopMode === "one") {
+          audio.currentTime = 0;
+          audio.play().catch(onPlayError);
+        } else {
+          playSong(songIdx + 1);
         }
       });
  
@@ -11677,8 +13024,8 @@
         scr.dataset.anim = settings.profileAnim || "slide-down";
         scr.classList.remove("pull-out");
         syncEyeIcon();
-        // 右上角免打扰开关状态
-        $("muteSwitch").classList.toggle("on", !!role.muted);
+        // 右上角离线模式开关状态
+        $("muteSwitch").classList.toggle("on", !!role.isOffline);
       }
       // 「关于他」二级资料页：生日 / MBTI / 身份 / 爱好
       function renderAbout() {
@@ -11704,13 +13051,13 @@
         const ah = $("aboutHeart");
         if (ah) ah.classList.remove("active");
       }
-      // 免打扰开关：开了之后这个角色新消息只记未读、不弹窗
+      // 离线模式开关：开启后这个角色不接入 AI，只回本地固定提示；关闭后恢复正常接口回复
       $("muteSwitch").addEventListener("click", () => {
         const role = currentRole();
-        role.muted = !role.muted;
+        role.isOffline = !role.isOffline;
         persistAll();
-        $("muteSwitch").classList.toggle("on", role.muted);
-        showToast(role.muted ? "已开启免打扰" : "已关闭免打扰");
+        $("muteSwitch").classList.toggle("on", role.isOffline);
+        showToast(role.isOffline ? "已开启离线模式：该角色暂不接入 AI" : "已恢复在线，接入 AI");
         renderMessageList();
       });
       // 名片里换头像
@@ -11960,6 +13307,45 @@ $("cardAvatarFile").addEventListener("change", () => {
           showToast("关于他背景已更换");
         });
       });
+      /* ---------- 朋友圈页右上角菜单：更换 / 清除该角色独立背景 ---------- */
+      const momentMenu = $("momentMenu");
+      const momentMore = $("momentMore");
+      if (momentMore && momentMenu) {
+        momentMore.addEventListener("click", (e) => {
+          e.stopPropagation();
+          momentMenu.classList.toggle("show");
+        });
+        document.addEventListener("click", (e) => {
+          if (!momentMenu.contains(e.target) && e.target.id !== "momentMore")
+            momentMenu.classList.remove("show");
+        });
+        $("momentRolePost").addEventListener("click", () => {
+          momentMenu.classList.remove("show");
+          openMomentPost("role");
+        });
+        $("momentBgPick").addEventListener("click", () => {
+          momentMenu.classList.remove("show");
+          $("momentBgFile").click();
+        });
+        $("momentBgClear").addEventListener("click", () => {
+          currentRole().momentBg = "";
+          persistAll();
+          renderMoments();
+          momentMenu.classList.remove("show");
+          showToast("已清除朋友圈背景");
+        });
+        $("momentBgFile").addEventListener("change", () => {
+          const file = $("momentBgFile").files[0];
+          $("momentBgFile").value = "";
+          if (!file) return;
+          compressImage(file, (url) => {
+            currentRole().momentBg = url;
+            persistAll();
+            renderMoments();
+            showToast("朋友圈背景已更换");
+          });
+        });
+      }
       // 下拉手势：在关于他页向下拉超过 60px，切换全图预览
       let aboutTouchY = null;
       $("screen-about").addEventListener("pointerdown", (e) => { aboutTouchY = e.clientY; });
@@ -12106,6 +13492,10 @@ $("cardAvatarFile").addEventListener("change", () => {
         const mem = currentRole().memories;
         const box = $("memoryList");
         box.innerHTML = "";
+        // 回填已保存的记忆设置
+        if ($("setContext")) $("setContext").value = settings.contextCount || 10;
+        if ($("setCompress")) $("setCompress").value = settings.compressOld || "on";
+        if ($("setMemLimit")) $("setMemLimit").value = settings.memoryLimit || 100;
         if (!mem.length) {
           box.innerHTML = '<div class="card" style="color:var(--text-sub)">还没有长期记忆</div>';
           return;
@@ -12154,6 +13544,98 @@ $("cardAvatarFile").addEventListener("change", () => {
         showToast("记忆设置已保存");
       });
       $("memoryBack").addEventListener("click", () => showScreen("chat"));
+
+      /* ===== 本地聊天记录检索（只读，纯本地运行，不调用模型 API） ===== */
+      const MEM_SEARCH_LIMIT = 50;
+      // 转义正则特殊字符，避免关键词里的 . * + ? 等破坏高亮正则
+      function escapeRegExp(s) {
+        return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+      // 本地查询：等价 SQL  WHERE character_id=当前角色 AND content LIKE '%kw%'
+      // JS 字面匹配，%、_ 等通配符按普通字符处理，不存在注入/报错问题
+      function searchMessages(keyword) {
+        const role = currentRole();
+        const kw = String(keyword || "").trim().toLowerCase();
+        if (!kw) return [];
+        const hits = [];
+        (role.messages || []).forEach((m, idx) => {
+          if (m.type === "voice" || m.type === "image") return; // 语音 / 图片不做文本检索
+          const content = String(m.content || "");
+          if (content.toLowerCase().includes(kw)) hits.push({ m, idx });
+        });
+        return hits.slice(-MEM_SEARCH_LIMIT).reverse(); // 最近匹配在前，最多 50 条
+      }
+      // 高亮关键词：先转义 HTML，再按转义后的关键词包裹 <mark>
+      function highlightText(text, keyword) {
+        const safe = escapeHtml(text);
+        const kw = String(keyword || "").trim();
+        if (!kw) return safe;
+        const re = new RegExp("(" + escapeRegExp(escapeHtml(kw)) + ")", "gi");
+        return safe.replace(re, "<mark>$1</mark>");
+      }
+      function renderMemorySearch() {
+        const input = $("memSearchInput");
+        const box = $("memSearchResults");
+        const kw = input.value.trim();
+        if (!kw) { box.innerHTML = ""; return; }
+        const hits = searchMessages(kw);
+        if (!hits.length) {
+          box.innerHTML = '<div class="mem-search-empty">没有找到相关聊天记录</div>';
+          return;
+        }
+        const role = currentRole();
+        const list = document.createElement("div");
+        list.className = "mem-result-list";
+        hits.forEach(({ m, idx }) => {
+          const self = m.self;
+          const av = self
+            ? (settings.myAvatar ? `<img src="${settings.myAvatar}" alt="">` : "我")
+            : (role.avatar ? `<img src="${role.avatar}" alt="">` : escapeHtml((role.name || "?").slice(0, 1)));
+          const name = self ? "我" : role.name;
+          const item = document.createElement("div");
+          item.className = "mem-result";
+          item.innerHTML = `
+        <div class="mem-result-av">${av}</div>
+        <div class="mem-result-body">
+          <div class="mem-result-head"><span class="mem-result-name">${escapeHtml(name)}</span><span>${m.time || ""}</span></div>
+          <div class="mem-result-text">${highlightText(String(m.content || ""), kw)}</div>
+        </div>`;
+          item.addEventListener("click", () => jumpToMessage(role.id, idx));
+          list.appendChild(item);
+        });
+        box.innerHTML = "";
+        box.appendChild(list);
+      }
+      // 点击结果：回到对应聊天并定位、高亮该条消息
+      function jumpToMessage(roleId, msgIdx) {
+        openChatOf(roleId);
+        requestAnimationFrame(() => {
+          const row = document.querySelector(`#chatList .msg-row[data-idx="${msgIdx}"]`);
+          if (!row) return;
+          row.scrollIntoView({ behavior: "smooth", block: "center" });
+          row.classList.add("jump-highlight");
+          setTimeout(() => row.classList.remove("jump-highlight"), 1600);
+        });
+      }
+      $("memorySearchBtn").addEventListener("click", () => {
+        const box = $("memSearchBox");
+        const show = box.style.display === "none";
+        box.style.display = show ? "block" : "none";
+        if (show) {
+          const body = $("screen-memory").querySelector(".screen-body");
+          if (body) body.scrollTop = 0;
+          $("memSearchInput").focus();
+          renderMemorySearch();
+        } else { $("memSearchInput").value = ""; $("memSearchResults").innerHTML = ""; }
+      });
+      $("memSearchClose").addEventListener("click", () => {
+        $("memSearchBox").style.display = "none";
+        $("memSearchInput").value = "";
+        $("memSearchResults").innerHTML = "";
+      });
+      $("memSearchBtn").addEventListener("click", renderMemorySearch);
+      $("memSearchInput").addEventListener("input", renderMemorySearch);
+      $("memSearchInput").addEventListener("keydown", (e) => { if (e.key === "Enter") renderMemorySearch(); });
       // 清空当前角色的全部聊天记录（不影响记忆 / 朋友圈）
       $("clearChatBtn").addEventListener("click", () => {
         const role = currentRole();
@@ -12299,9 +13781,28 @@ $("cardAvatarFile").addEventListener("change", () => {
           const role = currentRole();
           try {
             const obj = JSON.parse(reader.result);
-            Object.assign(role.persona, obj.persona || obj);
-            if (obj.name || obj.charName) role.name = obj.name || obj.charName;
-            if (obj.avatar) role.avatar = obj.avatar;
+            const src = obj.persona || obj;
+            const map = {
+              charName: "name", character: "name",
+              callUser: "callMe", userCall: "callMe",
+              temperament: "personality", style: "personality",
+              catch: "catchphrase", slogan: "catchphrase",
+              taboo: "forbidden", forbiddenWords: "forbidden",
+              birth: "birthday",
+              mbti: "mbti",
+              role: "identity", title: "identity",
+              hobbies: "hobby",
+              firstLine: "greeting", opening: "greeting",
+              background: "extra", description: "extra", note: "extra",
+            };
+            Object.keys(src).forEach((k) => {
+              const target = map[k] || map[k.toLowerCase()] || k;
+              if (DEFAULTS.persona[target] !== undefined) {
+                role.persona[target] = src[k];
+              }
+            });
+            if (src.name || obj.name || obj.charName) role.name = src.name || obj.name || obj.charName;
+            if (src.avatar || obj.avatar) role.avatar = src.avatar || obj.avatar;
           } catch {
             role.persona.extra = reader.result;
           }
@@ -12318,49 +13819,159 @@ $("cardAvatarFile").addEventListener("change", () => {
       /* ==================================================================
    十七、世界书：增删改 + 导入导出 json
 ================================================================== */
+      const DEFAULT_GROUP = "未分组";
       let wbEditIdx = null; // 正在编辑的世界书索引，null 表示新增
-      function renderWorld() {
-        const wb = currentRole().worldbook;
-        const box = $("wbList");
-        box.innerHTML = "";
-        if (!wb.length) {
-          box.innerHTML = '<div class="card" style="color:var(--text-sub)">还没有设定条目</div>';
-          return;
-        }
-        wb.forEach((w, i) => {
-          const item = document.createElement("div");
-          item.className = "card wb-item";
-          item.innerHTML = `
+      let wbCollapsed = {}; // 分组折叠状态：组名 -> 是否收起
+      function wbGroupOf(w) { return (w.group && String(w.group).trim()) || DEFAULT_GROUP; }
+      function wbGroupNames() {
+        const seen = new Set(); const out = [];
+        settings.worldbook.forEach((w) => { const g = wbGroupOf(w); if (!seen.has(g)) { seen.add(g); out.push(g); } });
+        return out;
+      }
+      function refreshGroupSelect(selected) {
+        const sel = $("wbGroup");
+        const names = wbGroupNames();
+        sel.innerHTML = "";
+        names.forEach((n) => { const o = document.createElement("option"); o.value = n; o.textContent = n; sel.appendChild(o); });
+        const nw = document.createElement("option"); nw.value = "__new__"; nw.textContent = "＋ 新建分组…"; sel.appendChild(nw);
+        sel.value = names.includes(selected) ? selected : (names.length ? names[0] : "__new__");
+        toggleNewGroupWrap();
+      }
+      function toggleNewGroupWrap() {
+        $("wbGroupNewWrap").classList.toggle("show", $("wbGroup").value === "__new__");
+      }
+      function resolveGroup() {
+        if ($("wbGroup").value === "__new__") return $("wbGroupNew").value.trim() || DEFAULT_GROUP;
+        return $("wbGroup").value || DEFAULT_GROUP;
+      }
+      function buildWbItem(w, i) {
+        const item = document.createElement("div");
+        item.className = "card wb-item";
+        item.innerHTML = `
       <div class="wb-top">
         <span class="wb-title">${escapeHtml(w.title)}</span>
         <label class="switch"><input type="checkbox" data-i="${i}" ${w.sticky ? "checked" : ""}><span class="slider"></span></label>
       </div>
       <div class="wb-keywords">关键词：${escapeHtml(w.keywords)}</div>
       <div class="wb-content">${escapeHtml(w.content)}</div>
-      <div class="note-meta"><span></span><span><span class="note-edit" data-i="${i}">编辑</span> · <span class="note-del" data-i="${i}">删除</span></span></div>`;
-          item.querySelector("input[type=checkbox]").addEventListener("change", (e) => {
-            wb[i].sticky = e.target.checked;
-            persistAll();
-          });
-          item.querySelector(".note-del").addEventListener("click", () => {
-            wb.splice(i, 1);
+      <div class="note-meta"><span class="wb-hint">长按可删除</span><span><span class="note-edit" data-i="${i}">编辑</span> · <span class="note-del" data-i="${i}">删除</span></span></div>`;
+        item.querySelector("input[type=checkbox]").addEventListener("change", (e) => {
+          settings.worldbook[i].sticky = e.target.checked;
+          persistAll();
+        });
+        const doDelete = () => {
+          if (confirm(`确定删除设定「${w.title}」吗？`)) {
+            settings.worldbook.splice(i, 1);
             if (wbEditIdx === i) wbEditIdx = null;
             persistAll();
             renderWorld();
-          });
-          item.querySelector(".note-edit").addEventListener("click", () => {
-            wbEditIdx = i;
-            $("wbTitle").value = w.title;
-            $("wbKeywords").value = w.keywords;
-            $("wbContent").value = w.content;
-            $("wbSticky").checked = !!w.sticky;
-            $("wbAdd").textContent = "保存修改";
-          });
-          box.appendChild(item);
+          }
+        };
+        item.querySelector(".note-del").addEventListener("click", doDelete);
+        item.querySelector(".note-edit").addEventListener("click", () => {
+          wbEditIdx = i;
+          $("wbTitle").value = w.title;
+          $("wbKeywords").value = w.keywords;
+          $("wbContent").value = w.content;
+          $("wbSticky").checked = !!w.sticky;
+          refreshGroupSelect(wbGroupOf(w));
+          $("wbGroupNew").value = "";
+          $("wbAdd").textContent = "保存修改";
         });
+        // 长按删除：pointer 事件统一覆盖触屏与鼠标，按压 500ms 触发；中途松手或移出则取消
+        let pressTimer = null;
+        const clearPress = () => {
+          clearTimeout(pressTimer);
+          pressTimer = null;
+          item.classList.remove("wb-longpress");
+        };
+        const startPress = (ev) => {
+          if (ev.target.closest("button, input, .note-edit, .note-del, .switch")) return;
+          item.classList.add("wb-longpress");
+          pressTimer = setTimeout(() => {
+            clearPress();
+            doDelete();
+          }, 500);
+        };
+        item.addEventListener("pointerdown", startPress);
+        item.addEventListener("pointerup", clearPress);
+        item.addEventListener("pointercancel", clearPress);
+        item.addEventListener("pointerleave", clearPress);
+        // 点到按钮/开关时不要误触发长按
+        item.querySelectorAll("button, input, .note-edit, .note-del").forEach((el) =>
+          el.addEventListener("click", (e) => e.stopPropagation()),
+        );
+        return item;
       }
+      function renameGroup(g) {
+        const nv = prompt(`把分组「${g}」改名为：`, g);
+        if (nv === null) return;
+        const name = nv.trim();
+        if (!name) { showToast("分组名不能为空"); return; }
+        settings.worldbook.forEach((w) => { if (wbGroupOf(w) === g) w.group = name; });
+        delete wbCollapsed[g];
+        persistAll();
+        renderWorld();
+        showToast("分组已重命名");
+      }
+      function deleteGroup(g) {
+        const n = settings.worldbook.filter((w) => wbGroupOf(w) === g).length;
+        if (!confirm(`确定删除分组「${g}」及其 ${n} 条设定吗？`)) return;
+        settings.worldbook = settings.worldbook.filter((w) => wbGroupOf(w) !== g);
+        wbEditIdx = null;
+        persistAll();
+        renderWorld();
+        showToast("分组已删除");
+      }
+      function exportGroup(g) {
+        const items = settings.worldbook.filter((w) => wbGroupOf(w) === g).map((w) => ({ ...w, group: g }));
+        downloadJSON(g + ".json", items);
+        showToast("已导出分组");
+      }
+      function renderWorld() {
+        const wb = settings.worldbook;
+        const box = $("wbList");
+        box.innerHTML = "";
+        if (!wb.length) {
+          box.innerHTML = '<div class="card" style="color:var(--text-sub)">还没有设定条目</div>';
+          refreshGroupSelect();
+          return;
+        }
+        const order = []; const groups = {};
+        wb.forEach((w, i) => {
+          const g = wbGroupOf(w);
+          if (!groups[g]) { groups[g] = []; order.push(g); }
+          groups[g].push({ w, i });
+        });
+        order.sort((a, b) => (a === DEFAULT_GROUP ? 1 : 0) - (b === DEFAULT_GROUP ? 1 : 0));
+        order.forEach((g) => {
+          const wrap = document.createElement("div");
+          wrap.className = "wb-group" + (wbCollapsed[g] ? " collapsed" : "");
+          const head = document.createElement("div");
+          head.className = "wb-group-head";
+          head.innerHTML = `
+      <span class="wb-group-arrow">${wbCollapsed[g] ? "▸" : "▾"}</span>
+      <span class="wb-group-name">${escapeHtml(g)}</span>
+      <span class="wb-group-count">${groups[g].length} 条</span>
+      <span class="wb-group-actions"><span class="wb-g-rename">重命名</span><span class="wb-g-export">导出</span><span class="wb-g-del">删组</span></span>`;
+          const body = document.createElement("div");
+          body.className = "wb-group-body";
+          groups[g].forEach(({ w, i }) => body.appendChild(buildWbItem(w, i)));
+          head.addEventListener("click", (e) => {
+            if (e.target.closest(".wb-group-actions")) return;
+            wbCollapsed[g] = !wbCollapsed[g];
+            renderWorld();
+          });
+          head.querySelector(".wb-g-rename").addEventListener("click", (e) => { e.stopPropagation(); renameGroup(g); });
+          head.querySelector(".wb-g-export").addEventListener("click", (e) => { e.stopPropagation(); exportGroup(g); });
+          head.querySelector(".wb-g-del").addEventListener("click", (e) => { e.stopPropagation(); deleteGroup(g); });
+          wrap.appendChild(head); wrap.appendChild(body); box.appendChild(wrap);
+        });
+        refreshGroupSelect();
+      }
+      $("wbGroup").addEventListener("change", toggleNewGroupWrap);
       $("wbAdd").addEventListener("click", () => {
-        const wb = currentRole().worldbook;
+        const wb = settings.worldbook;
         const title = $("wbTitle").value.trim();
         if (!title) {
           showToast("标题不能为空");
@@ -12371,6 +13982,7 @@ $("cardAvatarFile").addEventListener("change", () => {
           keywords: $("wbKeywords").value.trim(),
           content: $("wbContent").value.trim(),
           sticky: $("wbSticky").checked,
+          group: resolveGroup(),
         };
         if (wbEditIdx !== null && wb[wbEditIdx]) {
           Object.assign(wb[wbEditIdx], data);
@@ -12384,11 +13996,12 @@ $("cardAvatarFile").addEventListener("change", () => {
         $("wbKeywords").value = "";
         $("wbContent").value = "";
         $("wbSticky").checked = false;
+        $("wbGroupNew").value = "";
         renderWorld();
         showToast("设定已保存");
       });
       $("worldExport").addEventListener("click", () => {
-        downloadJSON("世界书.json", currentRole().worldbook);
+        downloadJSON("世界书.json", settings.worldbook);
         showToast("已导出世界书");
       });
       // 世界书导入：读取 json 数组，追加合并进当前角色条目
@@ -12398,24 +14011,59 @@ $("cardAvatarFile").addEventListener("change", () => {
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
-          const wb = currentRole().worldbook;
+          const wb = settings.worldbook;
           try {
-            const arr = JSON.parse(reader.result);
-            if (!Array.isArray(arr)) throw new Error("格式不是数组");
-            arr.forEach((w) =>
+            let parsed;
+            try {
+              parsed = JSON.parse(reader.result);
+            } catch {
+              throw new Error("不是合法 JSON");
+            }
+            // 兼容：数组 / {entries:[...]} / {worldbook:[...]} / {items:[...]} / 单个对象
+            let arr = Array.isArray(parsed)
+              ? parsed
+              : parsed && (parsed.entries || parsed.worldbook || parsed.items || parsed.words);
+            if (arr && !Array.isArray(arr)) arr = null;
+            if (!arr) {
+              // 单对象也允许，包成一条
+              if (parsed && typeof parsed === "object" && (parsed.title || parsed.content || parsed.name))
+                arr = [parsed];
+              else throw new Error("未找到条目数组");
+            }
+            // 条目若自带分组则沿用；否则整批归入新建分组，先问名字
+            const raw = arr.filter((x) => x && typeof x === "object");
+            const anyGroup = raw.some((x) => x.group && String(x.group).trim());
+            let groupName = DEFAULT_GROUP;
+            if (!anyGroup) {
+              const defaultName = (file.name || "").replace(/\.[^.]+$/, "") || "新建世界书";
+              const input = prompt("这一组世界书叫什么名字？", defaultName);
+              if (input === null) return; // 用户取消导入
+              groupName = input.trim() || DEFAULT_GROUP;
+            }
+            let added = 0;
+            arr.forEach((w) => {
+              if (!w || typeof w !== "object") return;
+              const title = w.title || w.name || w.key || "未命名";
+              const keywords = w.keywords || w.keys || w.trigger || w.key || "";
+              const content = w.content || w.description || w.text || "";
+              if (!title && !content) return;
+              const ownGroup = w.group && String(w.group).trim();
               wb.push({
                 id: "w_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
-                title: w.title || "未命名",
-                keywords: w.keywords || "",
-                content: w.content || "",
-                sticky: !!w.sticky,
-              }),
-            );
+                title,
+                keywords: Array.isArray(keywords) ? keywords.join(",") : keywords,
+                content,
+                sticky: !!(w.sticky || w.alwaysOn || w.always_on),
+                group: ownGroup || groupName,
+              });
+              added++;
+            });
+            if (!added) throw new Error("没有可导入的有效条目");
             persistAll();
             renderWorld();
-            showToast("世界书已导入 " + arr.length + " 条");
-          } catch {
-            showToast("世界书文件格式不对");
+            showToast("世界书已导入 " + added + " 条");
+          } catch (e) {
+            showToast("世界书文件格式不对：" + (e.message || "请检查 JSON"));
           }
         };
         reader.readAsText(file);
@@ -12430,6 +14078,7 @@ $("cardAvatarFile").addEventListener("change", () => {
         $("apiUrl").value = settings.apiUrl;
         $("apiModel").value = settings.apiModel;
         $("apiKey").value = settings.apiKey;
+        $("apiMyName").value = settings.myName || "";
         $("apiTemp").value = settings.temperature;
       }
       $("apiSave").addEventListener("click", () => {
@@ -12437,6 +14086,7 @@ $("cardAvatarFile").addEventListener("change", () => {
         settings.apiUrl = $("apiUrl").value.trim();
         settings.apiModel = $("apiModel").value.trim();
         settings.apiKey = $("apiKey").value.trim();
+        settings.myName = $("apiMyName").value.trim();
         settings.temperature = $("apiTemp").value;
         persistAll();
         showToast("接口设置已保存");
@@ -12445,7 +14095,7 @@ $("cardAvatarFile").addEventListener("change", () => {
         settings.apiMode = "remote";
         persistAll();
         $("apiTestResult").textContent = "正在测试…";
-        const res = await apiReply("你好，请用一句话打个招呼。");
+        const res = await apiReply({ system: "", memoryBlock: "", worldBlock: "", historyMsgs: [], userText: "你好，请用一句话打个招呼。" });
         $("apiTestResult").textContent = res.ok ? "✓ 连接成功：" + res.text : "✗ " + res.reason;
       });
  
@@ -12494,7 +14144,7 @@ $("cardAvatarFile").addEventListener("change", () => {
         const assets = await idbAll();
         const packed = [];
         for (const a of assets)
-          packed.push({ id: a.id, kind: a.kind, name: a.name, data: await blobToDataURL(a.blob) });
+          packed.push({ id: a.id, kind: a.kind, name: a.name, data: await blobToDataURL(a.blob), fav: !!a.fav, favAt: a.favAt || 0 });
         downloadJSON("小手机备份.json", { settings, roles, currentRoleId, notes, period, myMoments, assets: packed });
         showToast("备份已导出（含图片/音频）");
       });
@@ -12520,6 +14170,9 @@ $("cardAvatarFile").addEventListener("change", () => {
             if (typeof settings.bgMask !== "number" || isNaN(settings.bgMask))
               settings.bgMask = DEFAULTS.settings.bgMask;
             if (typeof settings.myAvatar !== "string") settings.myAvatar = "";
+      if (typeof settings.myName !== "string") settings.myName = "";
+      if (typeof settings.musicCover !== "string") settings.musicCover = "";
+      if (!["list", "one"].includes(settings.loopMode)) settings.loopMode = "list";
             // 皮肤 / 点击特效 / 动态预留字段归一化（兼容旧备份）
             settings.skins = Object.assign(
               { frameMe: "", frameThem: "", bubbleMe: "", bubbleThem: "", icons: {} },
@@ -12546,7 +14199,8 @@ $("cardAvatarFile").addEventListener("change", () => {
               r.messages = Array.isArray(obj.messages) ? obj.messages : [];
               r.moments = Array.isArray(obj.moments) ? obj.moments : [];
               r.memories = Array.isArray(obj.memories) ? obj.memories : [];
-              r.worldbook = Array.isArray(obj.worldbook) ? obj.worldbook : [];
+              // 旧备份里的世界书归到全局通用
+              if (Array.isArray(obj.worldbook)) settings.worldbook = obj.worldbook;
               r.calllog = Array.isArray(obj.calllog) ? obj.calllog : [];
               roles = [r];
               currentRoleId = r.id;
@@ -12555,6 +14209,8 @@ $("cardAvatarFile").addEventListener("change", () => {
             roles.forEach((r) => {
               if (typeof r.frameThem !== "string") r.frameThem = "";
         if (typeof r.bubbleThem !== "string") r.bubbleThem = "";
+        if (typeof r.momentBg !== "string") r.momentBg = "";
+        if (!Array.isArray(r.hiddenMoments)) r.hiddenMoments = [];
             });
             if (obj.period) {
               period = Object.assign({}, DEFAULTS.period, obj.period);
@@ -12566,7 +14222,7 @@ $("cardAvatarFile").addEventListener("change", () => {
             if (Array.isArray(obj.assets)) {
               await idbClear();
               for (const a of obj.assets)
-                await idbPut({ id: a.id, kind: a.kind, name: a.name, blob: dataURLToBlob(a.data) });
+                await idbPut({ id: a.id, kind: a.kind, name: a.name, blob: dataURLToBlob(a.data), fav: !!a.fav, favAt: a.favAt || 0 });
             }
             persistAll();
             refreshAll();
@@ -12753,6 +14409,8 @@ $("cardAvatarFile").addEventListener("change", () => {
         setLayerBg("lockBg", settings.bg.lock);
         applyChatBg();
         applyMsgBg();
+        // 音乐页专属背景：与唱片封面图一致，优先于主页背景
+        setLayerBg("musicBg", settings.musicCover || "");
         applyDim();
       }
       // 消息列表页专属背景：只服务消息界面，模糊度可独立设置，未设则跟随全局毛玻璃
@@ -12795,6 +14453,8 @@ $("cardAvatarFile").addEventListener("change", () => {
         if (chat) chat.classList.toggle("show", screenId === "chat");
         const msg = $("msgBg");
         if (msg) msg.classList.toggle("show", screenId === "messages");
+        const mus = $("musicBg");
+        if (mus) mus.classList.toggle("show", screenId === "music");
       }
       // 压缩图片：缩放到宽 800 以内，转 JPEG dataURL，避免 localStorage 存爆
       function compressImage(file, cb) {

@@ -53,6 +53,66 @@
           "settings": "assets/themes/blue-star/icons/settings.svg"
         }
       }
+    },
+    {
+      "id": "pixel-black",
+      "name": "像素黑",
+      "files": {
+        "icons": {
+          "messages": "assets/themes/pixel-black/icons/messages.jpg",
+          "gallery": "assets/themes/pixel-black/icons/gallery.jpg",
+          "music": "assets/themes/pixel-black/icons/music.jpg",
+          "notes": "assets/themes/pixel-black/icons/notes.jpg",
+          "persona": "assets/themes/pixel-black/icons/persona.jpg",
+          "world": "assets/themes/pixel-black/icons/world.jpg",
+          "themeHub": "assets/themes/pixel-black/icons/themeHub.jpg",
+          "api": "assets/themes/pixel-black/icons/api.jpg",
+          "backup": "assets/themes/pixel-black/icons/backup.jpg",
+          "settings": "assets/themes/pixel-black/icons/settings.jpg"
+        }
+      }
+    },
+    {
+      "id": "pixel-pink",
+      "name": "像素粉",
+      "files": {
+        "icons": {
+          "messages": "assets/themes/pixel-pink/icons/messages.jpg",
+          "gallery": "assets/themes/pixel-pink/icons/gallery.jpg",
+          "music": "assets/themes/pixel-pink/icons/music.jpg",
+          "notes": "assets/themes/pixel-pink/icons/notes.jpg",
+          "persona": "assets/themes/pixel-pink/icons/persona.jpg",
+          "world": "assets/themes/pixel-pink/icons/world.jpg",
+          "themeHub": "assets/themes/pixel-pink/icons/themeHub.jpg",
+          "api": "assets/themes/pixel-pink/icons/api.jpg",
+          "backup": "assets/themes/pixel-pink/icons/backup.jpg",
+          "settings": "assets/themes/pixel-pink/icons/settings.jpg"
+        }
+      }
+    },
+    {
+      "id": "buried-love",
+      "name": "Buried Love",
+      "files": {
+        "frameMe": "assets/themes/buried-love/frame.jpg",
+        "frameThem": "assets/themes/buried-love/frame.jpg"
+      }
+    },
+    {
+      "id": "just-cat",
+      "name": "Just a Cat",
+      "files": {
+        "frameMe": "assets/themes/just-cat/frame.jpg",
+        "frameThem": "assets/themes/just-cat/frame.jpg"
+      }
+    },
+    {
+      "id": "dark-rite",
+      "name": "Dark Rite",
+      "files": {
+        "frameMe": "assets/themes/dark-rite/frame.jpg",
+        "frameThem": "assets/themes/dark-rite/frame.jpg"
+      }
     }
   ]
 }
