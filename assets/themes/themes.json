@@ -115,24 +115,24 @@
       }
     },
 {
-  "id": "bule-cat",
-  "name": "蓝白猫",
-  "preview": "assets/themes/bule%20cat/icons/lang.png",
-  "files": {
-    "icons": {
-      "messages": "assets/themes/bule%20cat/icons/messages.png",
-      "gallery": "assets/themes/bule%20cat/icons/gallery%20.png",
-      "music": "assets/themes/bule%20cat/icons/music.png",
-      "notes": "assets/themes/bule%20cat/icons/notes.png",
-      "persona": "assets/themes/bule%20cat/icons/persona.png",
-      "world": "assets/themes/bule%20cat/icons/world.png",
-      "themeHub": "assets/themes/bule%20cat/icons/themeHub.png",
-      "api": "assets/themes/bule%20cat/icons/api.png",
-      "backup": "assets/themes/bule%20cat/icons/backup.png",
-      "settings": "assets/themes/bule%20cat/icons/settings.png",
-      "lang": "assets/themes/bule%20cat/icons/lang.png"
+      "id": "blue-cat",
+      "name": "蓝白猫",
+      "preview": "assets/themes/blue-cat/icons/lang.png",
+      "files": {
+        "icons": {
+          "messages": "assets/themes/blue-cat/icons/messages.png",
+          "gallery": "assets/themes/blue-cat/icons/gallery.png",
+          "music": "assets/themes/blue-cat/icons/music.png",
+          "notes": "assets/themes/blue-cat/icons/notes.png",
+          "persona": "assets/themes/blue-cat/icons/persona.png",
+          "world": "assets/themes/blue-cat/icons/world.png",
+          "themeHub": "assets/themes/blue-cat/icons/themeHub.png",
+          "api": "assets/themes/blue-cat/icons/api.png",
+          "backup": "assets/themes/blue-cat/icons/backup.png",
+          "settings": "assets/themes/blue-cat/icons/settings.png",
+          "lang": "assets/themes/blue-cat/icons/lang.png"
+        }
+      }
     }
-  }
-}
-]
+  ]
 }
