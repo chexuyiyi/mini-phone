@@ -6944,6 +6944,7 @@
         -webkit-tap-highlight-color: transparent;
       }
  
+      html { height: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       body {
         /* 全局字体：由 FontManager 写入 --app-font，没设置就回落到系统字体栈 */
         font-family: var(--app-font, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif);
@@ -6951,8 +6952,12 @@
         color: var(--text-main);
         display: flex;
         justify-content: center;
-        min-height: 100vh;
+        height: 100%;
+        overflow: hidden;
       }
+      /* 长串（密钥 / 网址 / 连着的英文）不许把页面撑宽，手机上输入框才不会横着飞出去 */
+      .screen-body, .screen-body * { overflow-wrap: anywhere; }
+      input, select, textarea { max-width: 100%; min-width: 0; }
       /* 表单控件默认不继承字体，这里显式接上全局字体，保证换字体时输入框也跟着变 */
       input,
       textarea,
@@ -6961,11 +6966,12 @@
         font-family: var(--app-font, inherit);
       }
  
-      /* 手机外壳：竖屏，限宽 */
+      /* 手机外壳：竖屏，限宽
+         高度用 100% 而不是 100vh：键盘弹出、窗口变矮时能跟着缩，聊天输入框才会被顶到键盘上面 */
       .phone-container {
         width: 100%;
         max-width: 420px;
-        height: 100vh;
+        height: 100%;
         background: linear-gradient(170deg, var(--bg-1) 0%, var(--bg-2) 55%, var(--bg-3) 100%);
         position: relative;
         overflow: hidden;
@@ -6992,7 +6998,9 @@
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 14px 16px;
+        padding: 20px 16px 15px;
+        min-height: 58px;
+        box-sizing: border-box;
         background: var(--glass);
         backdrop-filter: blur(18px);
         -webkit-backdrop-filter: blur(18px);
@@ -7008,7 +7016,7 @@
       .nav-title {
         flex: 1;
         text-align: center;
-        font-size: 16px;
+        font-size: 17px;
         font-weight: 600;
       }
       .nav-right {
@@ -7430,7 +7438,9 @@
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 14px 16px;
+        padding: 20px 16px 18px;
+        min-height: 58px;
+        box-sizing: border-box;
         background: var(--glass);
         backdrop-filter: blur(18px);
         -webkit-backdrop-filter: blur(18px);
@@ -7475,7 +7485,7 @@
       .h-spark.show { display: inline-flex; }
       .h-spark svg { width: 21px; height: 21px; display: block; }
       .h-spark .sp-n { font-size: 11.5px; font-weight: 700; color: var(--primary); }
-      .h-spark.hot .sp-n { color: #c9962f; }
+      .h-spark.hot .sp-n { color: var(--primary-dark); }
       /* ---------- 续火花弹层：两个头像被莫比乌斯环圈住 ---------- */
       .spark-sheet {
         position: absolute;
@@ -7498,9 +7508,9 @@
         width: 292px;
         padding: 16px 18px 16px;
         border-radius: 22px;
-        background: linear-gradient(165deg, #ffffff, #faf6fe 58%, #f2ebfa);
-        border: 1px solid rgba(142, 111, 176, 0.18);
-        box-shadow: 0 18px 44px rgba(80, 52, 120, 0.24);
+        background: linear-gradient(165deg, #ffffff, color-mix(in srgb, var(--primary) 4%, #ffffff) 58%, color-mix(in srgb, var(--primary) 11%, #ffffff));
+        border: 1px solid color-mix(in srgb, var(--primary) 22%, rgba(255, 255, 255, 0));
+        box-shadow: 0 18px 44px color-mix(in srgb, var(--primary-dark) 26%, transparent);
         text-align: center;
         animation: spkIn 0.26s ease;
       }
@@ -7515,21 +7525,31 @@
         0%, 100% { transform: scale(1); }
         50% { transform: scale(1.035); }
       }
-      .spark-ring-a { fill: none; stroke: url(#spkG1); stroke-width: 3; }
-      .spark-ring-b { fill: none; stroke: url(#spkG2); stroke-width: 3; opacity: 0.38; }
+      /* 单线单向流动：一条淡色莫比乌斯线 + 一段亮线沿同一个方向绕圈 */
+      .spark-ring-a { fill: none; stroke: url(#spkG1); stroke-width: 2.4; opacity: 0.34; }
       .spark-flow {
         fill: none;
-        stroke: #ffffff;
+        stroke: url(#spkG3);
         stroke-width: 3.2;
         stroke-linecap: round;
-        stroke-dasharray: 34 470;
-        opacity: 0.95;
+        stroke-dasharray: 9 91;
+        opacity: 1;
       }
-      .spark-flow.f1 { animation: spkFlow 5.2s linear infinite; }
-      .spark-flow.f2 { animation: spkFlow 6.8s linear infinite reverse; animation-delay: -2.4s; opacity: 0.78; }
+      .spark-flow.f1 { animation: spkFlow 4.2s linear infinite; }
       @keyframes spkFlow {
         from { stroke-dashoffset: 0; }
-        to { stroke-dashoffset: -504; }
+        to { stroke-dashoffset: -100; }
+      }
+      /* 两个头像相撞时的白光（照搬鬼牌对子相撞的那一下，只是不消除） */
+      .spk-hit {
+        position: absolute;
+        z-index: 6;
+        width: 130px;
+        height: 130px;
+        margin: -65px 0 0 -65px;
+        border-radius: 50%;
+        pointer-events: none;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.95), color-mix(in srgb, var(--primary) 42%, rgba(255, 255, 255, 0)) 42%, transparent 70%);
       }
       .spark-ava {
         position: absolute;
@@ -7539,7 +7559,7 @@
         height: 54px;
         margin: -27px 0 0 -27px;
         border-radius: 50%;
-        background: linear-gradient(150deg, #b49ad8, #8e6fb0) center/cover no-repeat;
+        background: linear-gradient(150deg, var(--primary-light, #b49ad8), var(--primary, #8e6fb0)) center/cover no-repeat;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -7547,9 +7567,46 @@
         font-weight: 600;
         color: #fff;
         border: 2px solid #fff;
-        box-shadow: 0 6px 16px rgba(90, 60, 130, 0.22);
-        overflow: hidden;
+        /* 预设头像框（白圈/金环/双层）也跟着挂上：外环叠在白边之外 */
+        box-shadow: 0 0 0 var(--avatar-ring-w, 0) var(--avatar-ring-color, transparent), 0 6px 16px rgba(90, 60, 130, 0.22);
+        overflow: visible;
         animation: spkFloat 5.4s ease-in-out infinite;
+      }
+      body[data-frame="double"] .spark-ava {
+        box-shadow: 0 0 0 var(--avatar-ring-w, 0) var(--avatar-ring-color, transparent),
+          0 0 0 calc(var(--avatar-ring-w, 0) + 2px) var(--primary-light), 0 6px 16px rgba(90, 60, 130, 0.22);
+      }
+      /* 自设头像框：和消息页同一张框图，按 54/46 的比例把外扩距离放大，内孔正好套住照片
+         这里给外扩设了 18px 的上限：这张卡宽只有 292，框再大就不是"圈不圈得住"的问题，
+         而是两个框会互相压、把莫比乌斯线整条盖掉，所以只在这里收一手，聊天页不受影响 */
+      .spark-ava::after {
+        content: "";
+        position: absolute;
+        inset: calc(min(var(--frame-spread, 12px), 18px) * -1.17);
+        border-radius: 50%;
+        background-position: center;
+        background-size: contain;
+        background-repeat: no-repeat;
+        pointer-events: none;
+        z-index: 2;
+        filter: drop-shadow(0 0 8px rgba(142, 111, 176, 0.28));
+      }
+      .spark-ava.them::after { background-image: var(--skin-frame-them, none); }
+      .spark-ava.me::after { background-image: var(--skin-frame-me, none); }
+      /* 挂了自设框就去掉白边和预设环，否则内圈会跟框叠成“双圈奖牌” */
+      body.has-skin-frame .spark-ava {
+        border-color: transparent;
+        box-shadow: 0 6px 16px rgba(90, 60, 130, 0.18);
+      }
+      body.has-skin-frame .spark-ava::before {
+        content: "";
+        position: absolute;
+        inset: calc((min(var(--frame-spread, 12px), 18px) * 1.17 + 3px) * -1);
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(142, 111, 176, 0.16) 60%, rgba(142, 111, 176, 0) 74%);
+        filter: blur(6px);
+        z-index: 0;
+        pointer-events: none;
       }
       .spark-ava.them { margin-left: calc(29.2% - 27px); }
       .spark-ava.me { margin-left: calc(70.8% - 27px); animation-delay: -2.7s; }
@@ -7560,7 +7617,17 @@
       .spark-num { display: none; }
       .spark-title { font-size: 14px; font-weight: 600; color: var(--text-main); line-height: 1.5; }
       .spark-title b { font-size: 25px; font-weight: 800; color: var(--primary); margin: 0 2px; letter-spacing: 0.5px; }
-      .spark-sub { margin-top: 6px; font-size: 11.5px; color: var(--text-sub); line-height: 1.65; }
+      .spark-sub { margin-top: 6px; font-size: 11.5px; color: var(--text-sub); line-height: 1.65; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+      /* AI 按人设回的那句：稍微深一点，落下来时淡入一下 */
+      .spark-sub.ai {
+        color: var(--text-main);
+        color: color-mix(in srgb, var(--text-main) 72%, var(--text-sub));
+        animation: spkSubIn 0.34s ease;
+      }
+      @keyframes spkSubIn {
+        from { opacity: 0.15; transform: translateY(2px); }
+        to { opacity: 1; transform: none; }
+      }
       .spark-close {
         margin-top: 14px;
         width: 100%;
@@ -7573,6 +7640,102 @@
         font-weight: 600;
         cursor: pointer;
       }
+      /* 卡片左上角的小齿轮：进兜底文案的编辑面板 */
+      .spark-gear {
+        position: absolute;
+        z-index: 3;
+        top: 8px;
+        left: 8px;
+        width: 26px;
+        height: 26px;
+        padding: 4px;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: rgba(142, 111, 176, 0.62);
+        cursor: pointer;
+        transition: color 0.2s ease, background 0.2s ease, transform 0.3s ease;
+      }
+      .spark-gear svg { width: 18px; height: 18px; display: block; }
+      .spark-gear:active { transform: rotate(45deg); background: rgba(142, 111, 176, 0.1); color: var(--primary); }
+      /* 文案面板：盖住原卡片，同一个遮罩里切换 */
+      .spark-sheet.lines .spark-card { display: none; }
+      .spark-lines {
+        position: relative;
+        z-index: 2;
+        display: none;
+        flex-direction: column;
+        width: min(340px, calc(100% - 36px));
+        max-height: 76%;
+        padding: 14px 15px 13px;
+        border-radius: 20px;
+        background: linear-gradient(165deg, #ffffff, #faf6fe 58%, #f2ebfa);
+        border: 1px solid rgba(142, 111, 176, 0.18);
+        box-shadow: 0 18px 44px rgba(80, 52, 120, 0.24);
+        animation: spkIn 0.24s ease;
+      }
+      .spark-sheet.lines .spark-lines { display: flex; }
+      .spk-lines-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-main);
+      }
+      .spk-lines-done {
+        border: 0;
+        background: rgba(142, 111, 176, 0.12);
+        color: var(--primary);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .spk-lines-tip {
+        margin: 8px 0 9px;
+        font-size: 10.5px;
+        line-height: 1.6;
+        color: var(--text-sub);
+      }
+      .spk-lines-tip b { color: var(--primary); font-weight: 600; }
+      .spk-lines-text {
+        flex: 1;
+        min-height: 190px;
+        width: 100%;
+        box-sizing: border-box;
+        resize: none;
+        padding: 9px 10px;
+        border-radius: 12px;
+        border: 1px solid rgba(142, 111, 176, 0.22);
+        background: rgba(255, 255, 255, 0.86);
+        color: var(--text-main);
+        font-size: 11.5px;
+        line-height: 1.75;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        -webkit-user-select: text;
+        user-select: text;
+      }
+      .spk-lines-text:focus { outline: none; border-color: var(--primary); }
+      .spk-lines-foot {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 7px;
+        margin-top: 10px;
+      }
+      .spk-lb {
+        border: 1px solid rgba(142, 111, 176, 0.24);
+        border-radius: 10px;
+        padding: 8px 0;
+        background: rgba(255, 255, 255, 0.8);
+        color: var(--text-main);
+        font-size: 11.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .spk-lb:active { background: rgba(142, 111, 176, 0.12); }
+      .spk-lb.pri { background: var(--primary); border-color: var(--primary); color: #fff; }
       .h-status {
         font-size: 12px;
         color: var(--text-sub);
@@ -8512,6 +8675,68 @@
         height: 46px;
         font-size: 20px;
       }
+      /* 三枚按键统一成白底玻璃圆（暂停不再用彩色 emoji） */
+      .music-controls .icon-btn {
+        width: 54px;
+        height: 54px;
+        background: rgba(255, 255, 255, 0.62);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        box-shadow: 0 4px 12px rgba(120, 96, 150, 0.16);
+        color: var(--primary);
+        padding: 0;
+      }
+      .music-controls .icon-btn svg {
+        width: 22px;
+        height: 22px;
+        display: block;
+      }
+      /* 播放/暂停图标互换 */
+      #playBtn .ic-pause { display: none; }
+      #playBtn.playing .ic-play { display: none; }
+      #playBtn.playing .ic-pause { display: block; }
+      /* 循环/单曲：固定屏幕左下角 */
+      .music-dock {
+        position: absolute;
+        left: 16px;
+        bottom: 18px;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 14px 7px 8px;
+        border-radius: 28px;
+        background: rgba(255, 255, 255, 0.6);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        box-shadow: 0 4px 14px rgba(120, 96, 150, 0.16);
+      }
+      .mode-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: none;
+        background: transparent;
+        color: var(--text-sub);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .mode-btn.on,
+      .mode-btn.on + .mode-txt { color: var(--primary); }
+      .mode-btn:active { transform: scale(0.94); }
+      .mode-txt {
+        font-size: 12px;
+        color: var(--text-sub);
+        line-height: 1;
+        white-space: nowrap;
+      }
+      #screen-music .screen-body { padding-bottom: 86px; }
       .music-list-item {
         display: flex;
         align-items: center;
@@ -10717,23 +10942,36 @@
         border-bottom: 1px solid color-mix(in srgb, var(--primary) 15%, #fff);
         border-radius: 0 0 3px 0;
       }
-      .om-bub.me {
-        align-self: flex-end;
-        color: #fff;
-        background: var(--primary);
-        border-color: transparent;
-        box-shadow: 0 5px 12px color-mix(in srgb, var(--primary) 28%, transparent);
+      /* 我说话：和 TA 那行同一套样式（浅底 + 细描边 + 圆角），但居中、
+         三角朝下指着自己的手牌；三角挂在包一层的壳上，免得被气泡自身的
+         overflow:hidden 裁掉 */
+      .om-bub-wrap {
+        position: relative;
+        align-self: center;
+        display: flex;
+        justify-content: center;
+        max-width: 88%;
       }
-      .om-bub.me.tail::after {
+      .om-bub-wrap.tail::after {
         content: "";
         position: absolute;
-        right: 12px;
+        left: 50%;
         bottom: -5px;
         width: 10px;
         height: 10px;
-        transform: rotate(45deg);
-        background: var(--primary);
+        transform: translateX(-50%) rotate(45deg);
+        background: color-mix(in srgb, var(--primary) 3%, #fff);
+        border-right: 1px solid color-mix(in srgb, var(--primary) 15%, #fff);
+        border-bottom: 1px solid color-mix(in srgb, var(--primary) 15%, #fff);
         border-radius: 0 0 3px 0;
+      }
+      .om-bub.me {
+        max-width: 100%;
+        text-align: center;
+        color: var(--text-main);
+        background: color-mix(in srgb, var(--primary) 3%, #fff);
+        border: 1px solid color-mix(in srgb, var(--primary) 15%, #fff);
+        box-shadow: 0 5px 14px rgba(70, 50, 90, 0.08);
       }
       .om-chat-hint { font-size: 11px; color: var(--text-sub); opacity: 0.72; padding-left: 4px; }
       /* 输入条：和樱花齐平的一行，樱花只管开关实时对局 */
@@ -12775,6 +13013,67 @@
       }
       .profile-edit-note span { flex: 1; }
 
+      /* ================= 音乐漂浮球（全局可拖，单击开关抽鬼牌 BGM） ================= */
+      .music-ball {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 130;
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: grab;
+        touch-action: none;
+        -webkit-tap-highlight-color: transparent;
+        border: 1px solid color-mix(in srgb, var(--primary) 32%, rgba(255, 255, 255, 0.9));
+        background: color-mix(in srgb, var(--primary) 10%, rgba(255, 255, 255, 0.8));
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 6px 18px rgba(90, 62, 130, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+        color: var(--primary-dark);
+        transition: opacity 0.22s ease, transform 0.18s ease;
+      }
+      .music-ball.dragging { cursor: grabbing; transition: none; transform: scale(1.06); }
+      .music-ball.hide { opacity: 0; pointer-events: none; }
+      .music-ball:active { transform: scale(0.94); }
+      .music-ball .mb-bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 2.5px;
+        height: 17px;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+      .music-ball .mb-bars i {
+        display: block;
+        width: 3px;
+        border-radius: 2px;
+        background: currentColor;
+        height: 6px;
+      }
+      .music-ball.playing .mb-bars { opacity: 1; }
+      .music-ball.playing .mb-bars i:nth-child(1) { animation: mbBar 0.92s ease-in-out infinite; }
+      .music-ball.playing .mb-bars i:nth-child(2) { animation: mbBar 0.78s ease-in-out infinite -0.3s; }
+      .music-ball.playing .mb-bars i:nth-child(3) { animation: mbBar 1.06s ease-in-out infinite -0.6s; }
+      @keyframes mbBar {
+        0%, 100% { height: 5px; }
+        50% { height: 16px; }
+      }
+      .music-ball .mb-off {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 1;
+        transition: opacity 0.2s ease;
+      }
+      .music-ball .mb-off svg { width: 21px; height: 21px; fill: currentColor; display: block; }
+      .music-ball.playing .mb-off { opacity: 0; }
+
       /* ================= 点击界面特效（设置里开关：水波纹 / 星光 / 花瓣） ================= */
       #tapFxLayer {
         position: absolute;
@@ -13132,7 +13431,25 @@
       <!-- 点击特效层：水波纹 / 星光 / 花瓣，纯展示不拦截点击 -->
       <div id="tapFxLayer"></div>
 
-      <!-- 经期提醒弹窗（锁屏 / 主页都可能弹出；开启角色提醒时由选中的角色来关心你） -->
+      <!-- 抽鬼牌牌桌音乐球：只在牌桌界面出现，单击开关牌桌轻音乐 -->
+      <button type="button" class="music-ball hide" id="musicBall" aria-label="背景音乐">
+        <span class="mb-bars">
+          <i></i><i></i><i></i>
+        </span>
+        <span class="mb-off">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8.6" cy="16.9" rx="3.1" ry="2.5" transform="rotate(-16 8.6 16.9)"></ellipse><rect x="10.7" y="4.4" width="1.7" height="12.6" rx="0.85"></rect><path d="M12.4 4.4c3.1 1 4.9 2.7 5.4 5.2-1.3-1.6-3-2.5-5.4-2.7z"></path></svg>
+        </span>
+      </button>
+
+      <!-- 音乐页漂浮球：离开音乐页时全局浮着（锁屏不显示）；单击暂停/播放，双击回音乐页 -->
+      <button type="button" class="music-ball song-ball hide" id="songBall" aria-label="音乐">
+        <span class="mb-bars">
+          <i></i><i></i><i></i>
+        </span>
+        <span class="mb-off">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.6v12.8a.85.85 0 0 0 1.3.72l9.5-6.4a.85.85 0 0 0 0-1.44l-9.5-6.4A.85.85 0 0 0 9 5.6z"></path></svg>
+        </span>
+      </button>
       <div id="periodReminder" class="period-reminder">
         <div class="pr-card">
           <div class="pr-head">
@@ -13285,25 +13602,35 @@
         <div class="spark-sheet" id="sparkSheet">
           <div class="spark-mask" id="sparkMask"></div>
           <div class="spark-card" id="sparkCard">
+            <button type="button" class="spark-gear" id="sparkGear" aria-label="火花文案">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.5-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2h-4l-.4 2.4a7.6 7.6 0 0 0-2.6 1.5l-2.4-1-2 3.5 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.5 2.4-1a7.6 7.6 0 0 0 2.6 1.5L10 22h4l.4-2.4a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.5-2-1.6Z" />
+                <circle cx="12" cy="12" r="2.9" />
+              </svg>
+            </button>
             <div class="spark-stage">
               <svg class="spark-svg" viewBox="0 0 260 190" aria-hidden="true">
                 <defs>
                   <linearGradient id="spkG1" x1="16" y1="14" x2="236" y2="176" gradientUnits="userSpaceOnUse">
-                    <stop offset="0" stop-color="#e6d8f7" />
-                    <stop offset=".45" stop-color="#a184cd" />
-                    <stop offset="1" stop-color="#6a4a96" />
+                    <stop offset="0" style="stop-color: var(--primary-light, #e6d8f7)" />
+                    <stop offset=".45" style="stop-color: var(--primary, #a184cd)" />
+                    <stop offset="1" style="stop-color: var(--primary-dark, #6a4a96)" />
                   </linearGradient>
                   <linearGradient id="spkG2" x1="236" y1="14" x2="16" y2="176" gradientUnits="userSpaceOnUse">
-                    <stop offset="0" stop-color="#cfc0e8" />
-                    <stop offset=".5" stop-color="#8e6fb0" />
-                    <stop offset="1" stop-color="#7a58a8" />
+                    <stop offset="0" style="stop-color: var(--primary-light, #cfc0e8)" />
+                    <stop offset=".5" style="stop-color: var(--primary, #8e6fb0)" />
+                    <stop offset="1" style="stop-color: var(--primary-dark, #7a58a8)" />
+                  </linearGradient>
+                  <!-- 沿着莫比乌斯线跑的那段亮线：只用主色本体的浓色，换主题色时最明显 -->
+                  <linearGradient id="spkG3" x1="16" y1="160" x2="236" y2="30" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" style="stop-color: var(--primary, #a184cd)" />
+                    <stop offset=".5" style="stop-color: var(--primary-dark, #6a4a96)" />
+                    <stop offset="1" style="stop-color: var(--primary, #a184cd)" />
                   </linearGradient>
                 </defs>
                 <g class="spark-loops">
-                  <path class="spark-ring-b" d="M130 100 C126 67 104 53 78 53 C46 53 22 74 22 100 C22 126 46 147 78 147 C104 147 126 133 130 100 C134 67 156 53 182 53 C214 53 238 74 238 100 C238 126 214 147 182 147 C156 147 134 133 130 100 Z" />
                   <path class="spark-ring-a" d="M130 95 C126 62 104 48 78 48 C46 48 22 69 22 95 C22 121 46 142 78 142 C104 142 126 128 130 95 C134 62 156 48 182 48 C214 48 238 69 238 95 C238 121 214 142 182 142 C156 142 134 128 130 95 Z" />
-                  <path class="spark-flow f1" d="M130 95 C126 62 104 48 78 48 C46 48 22 69 22 95 C22 121 46 142 78 142 C104 142 126 128 130 95 C134 62 156 48 182 48 C214 48 238 69 238 95 C238 121 214 142 182 142 C156 142 134 128 130 95 Z" />
-                  <path class="spark-flow f2" d="M130 100 C126 67 104 53 78 53 C46 53 22 74 22 100 C22 126 46 147 78 147 C104 147 126 133 130 100 C134 67 156 53 182 53 C214 53 238 74 238 100 C238 126 214 147 182 147 C156 147 134 133 130 100 Z" />
+                  <path class="spark-flow f1" pathLength="100" d="M130 95 C126 62 104 48 78 48 C46 48 22 69 22 95 C22 121 46 142 78 142 C104 142 126 128 130 95 C134 62 156 48 182 48 C214 48 238 69 238 95 C238 121 214 142 182 142 C156 142 134 128 130 95 Z" />
                 </g>
               </svg>
               <div class="spark-ava them" id="sparkAvaThem">噩</div>
@@ -13312,6 +13639,21 @@
             <div class="spark-title" id="sparkTitle">你们已经连续聊了 <b>0</b> 天</div>
             <div class="spark-sub" id="sparkSub">今天聊一句，火就续上了</div>
             <button type="button" class="spark-close" id="sparkClose">知道了</button>
+          </div>
+          <!-- 齿轮：导入/导出「连聊几天」「断火」的兜底文案，纯 CSV 文本即改即存 -->
+          <div class="spark-lines" id="sparkLines">
+            <div class="spk-lines-head">
+              <span>火花文案</span>
+              <button type="button" class="spk-lines-done" id="sparkLinesClose">完成</button>
+            </div>
+            <div class="spk-lines-tip">一行一条：<b>类型,天数,文案</b>。类型填「连聊 / 待聊 / 断火」，天数写 0 表示通用兜底；文案里可用 {days} 和 {best}。<br>同一档想要好几句，就把<b>同样的类型和天数写多行</b>，每次打开随机抽一条。</div>
+            <textarea class="spk-lines-text" id="sparkLinesText" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+            <div class="spk-lines-foot">
+              <button type="button" class="spk-lb" id="sparkLinesCopy">复制 CSV</button>
+              <button type="button" class="spk-lb" id="sparkLinesPaste">读剪贴板</button>
+              <button type="button" class="spk-lb" id="sparkLinesReset">恢复预装</button>
+              <button type="button" class="spk-lb pri" id="sparkLinesSave">保存</button>
+            </div>
           </div>
         </div>
       </section>
@@ -13418,12 +13760,15 @@
           <div class="music-artist" id="musicArtist">导入本地音频收听</div>
           <div class="progress"><div class="progress-bar" id="musicProgress"></div></div>
           <div class="music-controls">
-            <button class="icon-btn" id="loopBtn" title="循环模式"></button>
-            <button class="icon-btn" id="prevBtn">⏮</button>
-            <button class="icon-btn" id="playBtn">▶</button>
-            <button class="icon-btn" id="nextBtn">⏭</button>
+            <button class="icon-btn mc-side" id="prevBtn" aria-label="上一曲"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5.5a1 1 0 0 1 1-1h1.6a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z"/><path d="M18.4 5.3v13.4a.8.8 0 0 1-1.23.67l-8.6-6.7a.8.8 0 0 1 0-1.34l8.6-6.7a.8.8 0 0 1 1.23.67z"/></svg></button>
+            <button class="icon-btn mc-main" id="playBtn" aria-label="播放"><svg class="ic-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 5.2v13.6a.9.9 0 0 0 1.37.77l10.3-6.8a.9.9 0 0 0 0-1.54L9.87 4.43A.9.9 0 0 0 8.5 5.2z"/></svg><svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="4.6" width="3.6" height="14.8" rx="1.4"/><rect x="13.4" y="4.6" width="3.6" height="14.8" rx="1.4"/></svg></button>
+            <button class="icon-btn mc-side" id="nextBtn" aria-label="下一曲"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 5.5a1 1 0 0 0-1-1h-1.6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1H16a1 1 0 0 0 1-1z"/><path d="M5.6 5.3v13.4a.8.8 0 0 0 1.23.67l8.6-6.7a.8.8 0 0 0 0-1.34l-8.6-6.7a.8.8 0 0 0-1.23.67z"/></svg></button>
           </div>
           <div class="card" id="musicList"></div>
+        </div>
+        <div class="music-dock">
+          <button class="mode-btn" id="loopBtn" title="列表循环" aria-label="播放模式"></button>
+          <span class="mode-txt" id="loopLabel">列表循环</span>
         </div>
       </section>
  
@@ -14221,6 +14566,34 @@
           <div
             class="card"
             id="apiTestResult"
+            style="font-size: 13px; color: var(--text-sub); min-height: 40px"
+          ></div>
+          <!-- 朗读：三层兜底里的第二层（第一层是包内音频，第三层是系统语音） -->
+          <div class="card field">
+            <label>朗读走在线语音（缺本地音频时才用）</label>
+            <select id="ttsOn">
+              <option value="off">关：只用包内音频 / 系统语音</option>
+              <option value="on">开：缺音频时请求在线接口</option>
+            </select>
+            <label>朗读接口地址</label><input id="ttsUrl" placeholder="https://example.com/tts?text={text}" />
+            <label>朗读钥匙（Key，可留空）</label><input id="ttsKey" type="password" placeholder="可留空" />
+            <label>音色（可选）</label><input id="ttsVoice" placeholder="例如 en-US-AriaNeural" />
+            <label>详情卡翻页自动朗读</label>
+            <select id="ttsAuto">
+              <option value="on">开：翻到下一条自动读一遍</option>
+              <option value="off">关：只在我点 🔊 时读</option>
+            </select>
+            <div class="field-hint">
+              地址里可用 {text}、{lang}、{voice} 占位；不写占位会自动接成 ?text=…&amp;lang=…。接口返回音频（mp3 / wav）就行，听过一次会缓存到本地，同一个词不会重复请求。
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px">
+            <button class="btn" id="ttsSave" style="flex: 1">保存朗读设置</button>
+            <button class="btn ghost" id="ttsTest" style="flex: 1">试听一句</button>
+          </div>
+          <div
+            class="card"
+            id="ttsTestResult"
             style="font-size: 13px; color: var(--text-sub); min-height: 40px"
           ></div>
         </div>
@@ -15024,7 +15397,7 @@
           <div class="om-title" id="omTitle">抽鬼牌</div>
           <!-- 牌背 / 战绩 / 导入预设台词 都塞进这个「⋯」里，标题才能正对屏幕中线 -->
           <button type="button" class="om-more" id="omMore" aria-label="更多">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="18.5" cy="12" r="1.8"></circle></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6.6" width="16" height="2.3" rx="1.15"></rect><rect x="4" y="10.85" width="16" height="2.3" rx="1.15"></rect><rect x="4" y="15.1" width="16" height="2.3" rx="1.15"></rect></svg>
           </button>
         </div>
 
@@ -15488,6 +15861,8 @@
           iconOrder: [],
           // 图标自由摆放坐标：{ go: { x, y } }，百分比
           iconPos: {},
+          // 桌面图标的自定义名字：{ go: "显示名" }（双击图标下方的文字改）
+          iconLabels: {},
           // 排布模式：fixed 固定网格 / free 自由拖动
           layoutMode: "free",
           // 桌面布局：列数 3/4，排数 2~6
@@ -15504,6 +15879,13 @@
           apiModel: "",
           apiKey: "",
           temperature: 0.7,
+          // 朗读：在线语音开关 / 接口地址 / 钥匙 / 音色（缺本地音频时才用）
+          ttsOnline: false,
+          ttsUrl: "",
+          ttsKey: "",
+          ttsVoice: "",
+          // 详情卡翻到下一条时自动朗读
+          ttsAutoNext: true,
           myAvatar: "",
           myName: "",
           musicCover: "",
@@ -15923,6 +16305,9 @@
         checkPeriodReminder();
         // 回到主页 / 锁屏时静默跑一次离线问候与生理期安慰（不弹窗、不切页）
         if (id === "home" || id === "lock") runCompanionTouch();
+        // 漂浮球：牌桌球只在牌桌出现；音乐球离开音乐页才浮出来（锁屏不显示）
+        try { if (typeof bgmBallSync === "function") bgmBallSync(); } catch (e) {}
+        try { if (typeof songBallSync === "function") songBallSync(); } catch (e) {}
       }
       // 通用 data-go 跳转
       document.querySelectorAll("[data-go]").forEach((el) => {
@@ -15980,6 +16365,28 @@
           const ia = order.indexOf(a.go), ib = order.indexOf(b.go);
           return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
         });
+      }
+      // 图标名字：双击图标下方文字可改，留空 = 恢复内置名字
+      function iconLabelsMap() {
+        if (!settings.iconLabels || typeof settings.iconLabels !== "object" || Array.isArray(settings.iconLabels)) settings.iconLabels = {};
+        return settings.iconLabels;
+      }
+      function iconLabelOf(it) {
+        const v = iconLabelsMap()[it.go];
+        return typeof v === "string" && v.trim() ? v.trim() : it.label;
+      }
+      function editIconLabel(go, cur) {
+        const def = (DESKTOP_ICONS.find((x) => x.go === go) || {}).label || cur;
+        showPrompt("改个名字（留空恢复默认）", def, (v) => {
+          if (v == null) return;
+          const t = String(v).trim().slice(0, 8);
+          const map = iconLabelsMap();
+          if (!t || t === def) delete map[go];
+          else map[go] = t;
+          persistAll();
+          renderDesktop();
+          showToast(!t || t === def ? `已恢复默认名字「${def}」` : `名字改成「${t}」了`);
+        }, cur);
       }
       function persistIconOrder() {
         const grid = $("desktopGrid");
@@ -16042,14 +16449,15 @@
           const div = document.createElement("div");
           div.className = "desktop-icon";
           div.dataset.go = it.go;
+          const label = iconLabelOf(it);
           let glyph;
-          if (skIcons[it.go]) glyph = `<img src="${skIcons[it.go]}" alt="${it.label}">`;
+          if (skIcons[it.go]) glyph = `<img src="${skIcons[it.go]}" alt="${escapeHtml(label)}">`;
           else if (it.svg === "call") glyph = CALL_SVG;
           else if (it.svg === "theme") glyph = THEME_SVG;
           else if (it.svg === "owl") glyph = OWL_SVG;
           else if (it.svg === "cook") glyph = COOK_SVG;
           else glyph = escapeHtml(it.icon);
-          div.innerHTML = `<div class="icon">${glyph}</div><span>${it.label}</span>`;
+          div.innerHTML = `<div class="icon">${glyph}</div><span title="双击改名">${escapeHtml(label)}</span>`;
           // 默认按网格落位；自由模式下已被拖动过的图标用存档坐标
           const col = i % cols, row = Math.floor(i / cols);
           const def = { x: col * (100 / cols), y: row * (100 / rows) };
@@ -16061,17 +16469,35 @@
           };
           if (free) applyPos();
           const openPage = () => { if (it.go === "call") callScope = "all"; showScreen(it.go); };
+          // 双击图标下方的文字改名；单击文字照旧进页面，只是晚 380ms 等第二下
+          const labelTap = () => {
+            const now = Date.now();
+            const last = div._labelTap || 0;
+            div._labelTap = now;
+            if (now - last < 340) {
+              div._labelTap = 0;
+              clearTimeout(div._openTimer);
+              editIconLabel(it.go, label);
+              return;
+            }
+            clearTimeout(div._openTimer);
+            div._openTimer = setTimeout(openPage, 380);
+          };
           if (free) {
             // 自由拖拽：拖动改坐标，轻点进入对应页面；边界向下多放开约一行
             div.addEventListener("pointerdown", (e) => {
               e.preventDefault();
+              const fromLabel = !!(e.target && e.target.closest && e.target.closest("span"));
               const rect = grid.getBoundingClientRect();
               const sx = e.clientX, sy = e.clientY, ox = pos.x, oy = pos.y;
               let moved = false;
               const move = (ev) => {
                 const dx = ((ev.clientX - sx) / rect.width) * 100;
                 const dy = ((ev.clientY - sy) / rect.height) * 100;
-                if (Math.abs(dx) + Math.abs(dy) > 1.5) moved = true;
+                if (Math.abs(dx) + Math.abs(dy) > 1.5) {
+                  moved = true;
+                  clearTimeout(div._openTimer);
+                }
                 pos.x = Math.max(-4, Math.min(100 - 100 / cols + 4, ox + dx));
                 pos.y = Math.max(0, Math.min(100 - (100 / rows) * 0.5, oy + dy));
                 applyPos();
@@ -16082,6 +16508,8 @@
                 if (moved) {
                   settings.iconPos[it.go] = { x: pos.x, y: pos.y };
                   persistAll();
+                } else if (fromLabel) {
+                  labelTap();
                 } else {
                   openPage();
                 }
@@ -16091,7 +16519,10 @@
             });
           } else {
             // 固定排布：仅点击进入，不可拖动
-            div.addEventListener("click", openPage);
+            div.addEventListener("click", (e) => {
+              if (e.target && e.target.closest && e.target.closest("span")) labelTap();
+              else openPage();
+            });
           }
           grid.appendChild(div);
         }
@@ -16123,7 +16554,7 @@
         while (days < 3650 && set.has(sparkDayKey(cursor))) { days++; cursor -= day; }
         return { days, todayDone };
       }
-      // 档位：3 / 7 / 30 / 100 / 365，颜色从浅紫到深紫
+      // 档位：3 / 7 / 30 / 100 / 365，颜色从主色的浅档走到深档（不再写死紫色，换主色就跟着走）
       function sparkTier(days) {
         if (days >= 365) return 4;
         if (days >= 100) return 3;
@@ -16131,11 +16562,44 @@
         if (days >= 7) return 1;
         return 0;
       }
-      const SPARK_COLORS = ["#c9b6e2", "#b49ad8", "#a184cd", "#8e6fb0", "#7a58a8"];
+      const SPARK_TIER_SHADE = [74, 56, 30, 0, -20];
       const SPARK_PCTS = [0.35, 0.55, 0.75, 0.9, 1];
+      function sparkAccent() {
+        const v = getComputedStyle(document.documentElement).getPropertyValue("--primary").trim();
+        return /^#([0-9a-fA-F]{6})$/.test(v) ? v : "#8e6fb0";
+      }
+      function sparkTierColor(i) {
+        const p = sparkAccent();
+        const s = SPARK_TIER_SHADE[i] == null ? 0 : SPARK_TIER_SHADE[i];
+        return s === 0 ? p : shadeHex(p, s);
+      }
+      // 火花卡上那圈莫比乌斯线：三段渐变的颜色全部按当前主色现算，
+      // 换主题色（含自定义色）后重刷一次，避免 SVG 渐变里的 var() 在某些内核上不重绘
+      function sparkPaintRing() {
+        const svg = document.querySelector("#sparkSheet .spark-svg");
+        if (!svg) return;
+        const cs = getComputedStyle(document.documentElement);
+        const pick = (name, fb) => {
+          const v = (cs.getPropertyValue(name) || "").trim();
+          return v || fb;
+        };
+        const p = sparkAccent();
+        const pl = pick("--primary-light", shadeHex(p, 88));
+        const pd = pick("--primary-dark", shadeHex(p, -18));
+        const paint = (id, cols) => {
+          svg.querySelectorAll("#" + id + " stop").forEach((s, i) => {
+            if (!cols[i]) return;
+            s.removeAttribute("style");
+            s.setAttribute("stop-color", cols[i]);
+          });
+        };
+        paint("spkG1", [pl, p, pd]);
+        paint("spkG2", [pl, p, pd]);
+        paint("spkG3", [p, pd, p]);
+      }
       // 标题旁的小圆徽章：外圈按档位填一段，中间实心点
       function sparkRingSVG(days) {
-        const i = sparkTier(days), color = SPARK_COLORS[i];
+        const i = sparkTier(days), color = sparkTierColor(i);
         const r = 8.2, c = 2 * Math.PI * r, pct = SPARK_PCTS[i];
         return `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="${r}" stroke="${color}" stroke-opacity=".28" stroke-width="2"/><circle cx="12" cy="12" r="${r}" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-dasharray="${(c * pct).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 12 12)"/><circle cx="12" cy="12" r="4.9" fill="${color}"/></svg>`;
       }
@@ -16162,6 +16626,138 @@
         el.style.backgroundImage = src ? `url("${src}")` : "";
         el.textContent = src ? "" : word;
       }
+      /* ---------- 火花兜底文案库：连聊 / 待聊 / 断火，CSV 文本可导入导出 ---------- */
+      const SPARK_LINES_KEY = "rp_spark_lines";
+      const SPARK_KINDS = ["连聊", "待聊", "断火"];
+      function sparkLinesDefault() {
+        return [
+          { kind: "连聊", days: 0, text: "今天也聊过了，火没断。{best}" },
+          { kind: "连聊", days: 0, text: "还在，火亮着。{best}" },
+          { kind: "连聊", days: 0, text: "今天的份也聊完了，明天见。{best}" },
+          { kind: "连聊", days: 7, text: "一周了，这火还亮着。{best}" },
+          { kind: "连聊", days: 7, text: "第七天，你还没忘。{best}" },
+          { kind: "连聊", days: 7, text: "一周没断，有点东西。{best}" },
+          { kind: "连聊", days: 30, text: "一个月了，灭不太掉了。{best}" },
+          { kind: "连聊", days: 30, text: "三十天，火自己会长大。{best}" },
+          { kind: "连聊", days: 100, text: "一百天，早就不是火花是灯塔了。{best}" },
+          { kind: "连聊", days: 100, text: "一百天，这火快成地标了。{best}" },
+          { kind: "待聊", days: 0, text: "今天还没说话，回一句就能续上。{best}" },
+          { kind: "待聊", days: 0, text: "今天还空着，随便说点什么也行。{best}" },
+          { kind: "待聊", days: 1, text: "从今天开始算，第 1 天。{best}" },
+          { kind: "待聊", days: 1, text: "第 1 天，就从一句话起。{best}" },
+          { kind: "断火", days: 0, text: "火断了，重新点一次？{best}" },
+          { kind: "断火", days: 0, text: "火灭了，还剩一撮灰。{best}" },
+          { kind: "断火", days: 7, text: "烧了一周的火灭在这一下，有点可惜。{best}" },
+          { kind: "断火", days: 7, text: "七天的火，断在一句没说上。{best}" },
+        ];
+      }
+      function sparkLines() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(SPARK_LINES_KEY) || "null");
+          if (Array.isArray(raw) && raw.length) {
+            const ok = raw.filter((r) => r && SPARK_KINDS.indexOf(r.kind) >= 0 && r.text);
+            if (ok.length) return ok;
+          }
+        } catch (e) {}
+        return sparkLinesDefault();
+      }
+      // 连聊 = 今天也聊过了；待聊 = 今天还没说话（或从零开始）；断火 = 火花刚清零
+      function sparkKindOf(st, best) {
+        if (!st.days) return best ? "断火" : "待聊";
+        return st.todayDone ? "连聊" : "待聊";
+      }
+      function sparkBestSuffix(kind, days, best) {
+        if (!best) return "";
+        if (kind === "断火") return ` 之前最长连续 ${best} 天。`;
+        return best > days ? ` 最长连续 ${best} 天。` : "";
+      }
+      // 取一条兜底文案：先精确命中天数，再取不超过它的最近档，最后用 0 档；
+      // 同一档写了多行就是多个候选，每次调用随机抽一条（所以每次打开火花卡可能换句话）
+      function sparkPresetLine(kind, days, best) {
+        const pool = sparkLines().filter((r) => r.kind === kind);
+        if (!pool.length) return "";
+        const hit = pool.find((r) => Number(r.days) === Number(days)) || pool.filter((r) => Number(r.days) <= Number(days)).sort((a, b) => b.days - a.days)[0] || pool[0];
+        if (!hit) return "";
+        const sameDays = Number(hit.days) || 0;
+        const pool2 = pool.filter((r) => (Number(r.days) || 0) === sameDays && r.text);
+        const pick = pool2.length ? pool2[Math.floor(Math.random() * pool2.length)] : hit;
+        if (!pick || !pick.text) return "";
+        return String(pick.text)
+          .replace(/\{days\}/g, String(days || 0))
+          .replace(/\{best\}/g, sparkBestSuffix(kind, days, best))
+          .replace(/\s+$/, "");
+      }
+      function sparkCsvCell(v) {
+        const s = String(v == null ? "" : v);
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }
+      function sparkLinesCsv(recs) {
+        const rows = ["类型,天数,文案"];
+        (recs || sparkLines()).forEach((r) => rows.push([sparkCsvCell(r.kind), Number(r.days) || 0, sparkCsvCell(r.text)].join(",")));
+        return rows.join("\n");
+      }
+      // 宽松解析：逗号/制表符都认，引号内可含逗号和换行；坏行计数不中断
+      function sparkParseCsv(text) {
+        const out = [];
+        let bad = 0;
+        String(text || "").split(/\r?\n/).forEach((line) => {
+          if (!line.trim()) return;
+          const cells = [];
+          let cur = "", quoted = false;
+          for (let i = 0; i < line.length; i++) {
+            const c = line[i];
+            if (quoted) {
+              if (c === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+              else if (c === '"') quoted = false;
+              else cur += c;
+            } else if (c === '"') quoted = true;
+            else if (c === "," || c === "\t") { cells.push(cur); cur = ""; }
+            else cur += c;
+          }
+          cells.push(cur);
+          const k = String(cells[0] || "").trim();
+          if (/^(类型|kind)$/i.test(k)) return;
+          const kind = /^(连聊|聊|streak|chat)$/i.test(k) ? "连聊" : /^(待聊|未聊|pending)$/i.test(k) ? "待聊" : /^(断火|断签|断了|break|broken)$/i.test(k) ? "断火" : "";
+          const d = parseInt(String(cells[1] || "0").replace(/[^\d-]/g, ""), 10);
+          const txt = cells.slice(2).join(",").trim();
+          if (!kind || !txt) { bad++; return; }
+          out.push({ kind, days: isNaN(d) || d < 0 ? 0 : d, text: txt });
+        });
+        return { recs: out, bad };
+      }
+      function openSparkLines() {
+        const ta = $("sparkLinesText"), sheet = $("sparkSheet");
+        if (!ta || !sheet) return;
+        ta.value = sparkLinesCsv(sparkLines());
+        sheet.classList.add("lines");
+      }
+      function closeSparkLines() {
+        const sheet = $("sparkSheet");
+        if (sheet) sheet.classList.remove("lines");
+      }
+      function sparkLinesSaveFromText() {
+        const ta = $("sparkLinesText");
+        if (!ta) return;
+        const { recs, bad } = sparkParseCsv(ta.value);
+        if (!recs.length) { showToast("没认出有效行，检查一下是不是 类型,天数,文案"); return; }
+        try { localStorage.setItem(SPARK_LINES_KEY, JSON.stringify(recs)); } catch (e) { showToast("存不下，空间满了"); return; }
+        showToast(`已保存 ${recs.length} 条${bad ? `，跳过 ${bad} 行` : ""}`);
+        const role = currentRole();
+        if (role) {
+          const st = sparkStreak(role);
+          const best = role.sparkBest || st.days || 0;
+          const line = sparkPresetLine(sparkKindOf(st, best), st.days, best);
+          if (line) { $("sparkSub").textContent = line; $("sparkSub").classList.remove("ai"); }
+        }
+      }
+      function sparkCopyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast("CSV 已复制")).catch(() => showToast("复制被拦了，长按文本框自己复制"));
+          return;
+        }
+        const ta = $("sparkLinesText");
+        if (ta) { ta.focus(); ta.select(); try { document.execCommand("copy"); showToast("CSV 已复制"); } catch (e) { showToast("复制失败，长按文本框自己复制"); } }
+      }
       function openSpark() {
         const role = currentRole();
         if (!role) return;
@@ -16171,14 +16767,141 @@
         $("sparkTitle").innerHTML = st.days
           ? `你们已经连续聊了 <b>${st.days}</b> 天`
           : `你们的火花还没点着，今天聊一句就从 <b>1</b> 天开始`;
-        let sub;
-        if (!st.days) sub = `今天聊一句，从第 1 天开始。${best ? ` 之前最长连续 ${best} 天。` : ""}`;
-        else if (st.todayDone) sub = `今天也聊过了，火没断。${best > st.days ? ` 最长连续 ${best} 天。` : ""}`;
-        else sub = `今天还没说话，回一句就能续上。${best > st.days ? ` 最长连续 ${best} 天。` : ""}`;
+        let sub = sparkPresetLine(sparkKindOf(st, best), st.days, best);
+        if (!sub) {
+          if (!st.days) sub = `今天聊一句，从第 1 天开始。${best ? ` 之前最长连续 ${best} 天。` : ""}`;
+          else if (st.todayDone) sub = `今天也聊过了，火没断。${best > st.days ? ` 最长连续 ${best} 天。` : ""}`;
+          else sub = `今天还没说话，回一句就能续上。${best > st.days ? ` 最长连续 ${best} 天。` : ""}`;
+        }
         $("sparkSub").textContent = sub;
+        sparkSubRender(role, st, best, sub);
         sparkSetAvatar("sparkAvaThem", role.avatar, (role.name || "?").slice(0, 1));
         sparkSetAvatar("sparkAvaMe", settings.myAvatar, (settings.myName || "我").slice(0, 1));
+        try { sparkPaintRing(); } catch (e) {}
         $("sparkSheet").classList.add("show");
+        setTimeout(sparkClash, 320);
+      }
+      /* ---------- 火花弹层那行小字：按人设让 AI 现场回一句（失败就保留本地文案） ---------- */
+      const SPARK_LINE_KEY = "rp_spark_line";
+      let sparkLineBusy = "";
+      function sparkLineCache() {
+        try { return JSON.parse(localStorage.getItem(SPARK_LINE_KEY) || "{}") || {}; } catch (e) { return {}; }
+      }
+      function sparkLineSave(key, txt) {
+        const all = sparkLineCache();
+        all[key] = txt;
+        const ks = Object.keys(all);
+        if (ks.length > 60) ks.slice(0, ks.length - 60).forEach((k) => delete all[k]);
+        try { localStorage.setItem(SPARK_LINE_KEY, JSON.stringify(all)); } catch (e) {}
+      }
+      function sparkSubRender(role, st, best, fallback) {
+        const el = $("sparkSub");
+        if (!el || !role) return;
+        el.textContent = fallback;
+        el.classList.remove("ai");
+        const key = `${role.id}|${todayStr()}|${st.days}`;
+        const cached = sparkLineCache()[key];
+        if (cached) { el.textContent = cached; el.classList.add("ai"); return; }
+        sparkRemoteLine(role, st, best).then((txt) => {
+          if (!txt) return;
+          sparkLineSave(key, txt);
+          const cur = currentRole();
+          const sheet = $("sparkSheet");
+          if (!sheet || !sheet.classList.contains("show") || !cur || cur.id !== role.id) return;
+          el.textContent = txt;
+          el.classList.add("ai");
+        }).catch(() => {});
+      }
+      // 远程生成一句“对连续天数的反应”（30 字内）；失败/超时都返回 ""，调用方保留本地文案
+      async function sparkRemoteLine(role, st, best) {
+        if (!role || roleOffline(role)) return "";
+        if (settings.apiMode !== "remote" || !settings.apiUrl) return "";
+        if (apiBlocked()) return "";
+        if (sparkLineBusy) return "";
+        let url = settings.apiUrl.trim();
+        if (!/^https?:\/\//.test(url)) url = "https://" + url;
+        if (!/\/(chat|completions|messages)(\/|$)/.test(url)) url = url.replace(/\/$/, "") + "/v1/chat/completions";
+        const p = (role && role.persona) || {};
+        const persona = [p.identity, p.personality, p.mbti ? "MBTI " + p.mbti : "", p.catchphrase ? "口头禅：" + p.catchphrase : ""]
+          .filter(Boolean)
+          .join("；");
+        const callMe = p.callMe ? `你叫用户「${p.callMe}」。` : "";
+        const fact = st.days
+          ? `你和用户已经连续聊了 ${st.days} 天${st.todayDone ? "，今天也已经聊过了" : "，今天还没说话"}${best > st.days ? `，之前最长连续 ${best} 天` : ""}。`
+          : "你和用户的连续天数刚刚断掉清零，今天是重新开始的第一天。";
+        const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 7000) : null;
+        sparkLineBusy = role.id;
+        try {
+          const resp = await fetch(url, {
+            method: "POST",
+            signal: ctrl ? ctrl.signal : undefined,
+            headers: { "Content-Type": "application/json", Authorization: "Bearer " + settings.apiKey },
+            body: JSON.stringify({
+              model: settings.apiModel || undefined,
+              temperature: 0.92,
+              max_tokens: 90,
+              messages: [
+                { role: "system", content: "你只输出一句中文，30 字以内，像随口说的一句话；不要引号、不要解释、不要换行、不要动作描写。" },
+                { role: "user", content: `你现在扮演${role.name || "TA"}，性格：${persona || "温和"}。${callMe}${fact}请用你的语气回应这件事，可以让语气里带一点你自己的情绪，但不要说出“连续天数”“系统”“火花”这类词。` },
+              ],
+            }),
+          });
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const data = await resp.json();
+          let txt = (data?.choices?.[0]?.message?.content || data?.choices?.[0]?.text || "").trim();
+          txt = txt.replace(/^["“「『]+|["”」』]+$/g, "").replace(/\s+/g, " ").trim();
+          apiOk();
+          return txt.length > 60 ? txt.slice(0, 60) : txt;
+        } catch (e) {
+          apiMarkFail();
+          return "";
+        } finally {
+          if (timer) clearTimeout(timer);
+          sparkLineBusy = "";
+        }
+      }
+
+      // 两个头像「碰一下」：跟鬼牌里对子相撞同一套手感——从两边冲进来撞一下、白光一闪，
+      // 然后弹回原位，谁也不消失。
+      function sparkClash() {
+        const stage = document.querySelector("#sparkSheet .spark-stage");
+        const a = $("sparkAvaThem"), b = $("sparkAvaMe");
+        const sheet = $("sparkSheet");
+        if (!stage || !a || !b || !sheet || !sheet.classList.contains("show")) return;
+        if (typeof a.animate !== "function") return;
+        const sr = stage.getBoundingClientRect();
+        const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+        if (!sr.width || !ra.width || !rb.width) return;
+        const ax = ra.left + ra.width / 2, ay = ra.top + ra.height / 2;
+        const bx = rb.left + rb.width / 2, by = rb.top + rb.height / 2;
+        const cx = (ax + bx) / 2, cy = (ay + by) / 2;
+        const meet = Math.max(0, Math.abs(cx - ax) - ra.width / 2 - 1.5);
+        if (!meet) return;
+        const kf = (dir) => {
+          const d = dir * meet;
+          return [
+            { transform: "translateX(0) scale(1)", offset: 0, easing: "cubic-bezier(0.22,0.86,0.3,1)" },
+            { transform: `translateX(${d}px) scale(1.04)`, offset: 0.34, easing: "ease-out" },
+            { transform: `translateX(${d * 1.16}px) scale(1.1)`, offset: 0.42 },
+            { transform: `translateX(${d * 1.02}px) scale(1.04)`, offset: 0.5 },
+            { transform: `translateX(${d * 1.08}px) scale(1.06)`, offset: 0.6 },
+            { transform: "translateX(0) scale(1)", offset: 1 },
+          ];
+        };
+        a.animate(kf(1), { duration: 980, fill: "none" });
+        b.animate(kf(-1), { duration: 980, fill: "none" });
+        const hit = document.createElement("div");
+        hit.className = "spk-hit";
+        hit.style.left = cx - sr.left + "px";
+        hit.style.top = cy - sr.top + "px";
+        stage.appendChild(hit);
+        hit.animate([
+          { opacity: 0, transform: "scale(0.4)" },
+          { opacity: 0.9, transform: "scale(0.9)", offset: 0.42 },
+          { opacity: 0, transform: "scale(1.45)" },
+        ], { duration: 620, delay: 230, easing: "ease-out", fill: "backwards" });
+        setTimeout(() => hit.remove(), 1100);
       }
 
       // 头像 HTML：我方用 settings.myAvatar，对方用当前角色 avatar；没有图片就用首字
@@ -17409,8 +18132,21 @@
           e.stopPropagation();
           openSpark();
         });
-      if ($("sparkClose")) $("sparkClose").addEventListener("click", () => $("sparkSheet").classList.remove("show"));
-      if ($("sparkMask")) $("sparkMask").addEventListener("click", () => $("sparkSheet").classList.remove("show"));
+      if ($("sparkClose")) $("sparkClose").addEventListener("click", () => $("sparkSheet").classList.remove("show", "lines"));
+      if ($("sparkMask")) $("sparkMask").addEventListener("click", () => {
+        const sheet = $("sparkSheet");
+        if (sheet && sheet.classList.contains("lines")) { sheet.classList.remove("lines"); return; }
+        if (sheet) sheet.classList.remove("show");
+      });
+      if ($("sparkGear")) $("sparkGear").addEventListener("click", (e) => { e.stopPropagation(); openSparkLines(); });
+      if ($("sparkLinesClose")) $("sparkLinesClose").addEventListener("click", closeSparkLines);
+      if ($("sparkLinesCopy")) $("sparkLinesCopy").addEventListener("click", () => sparkCopyText(sparkLinesCsv(sparkParseCsv($("sparkLinesText").value).recs.length ? sparkParseCsv($("sparkLinesText").value).recs : sparkLines())));
+      if ($("sparkLinesPaste")) $("sparkLinesPaste").addEventListener("click", () => {
+        if (!navigator.clipboard || !navigator.clipboard.readText) { showToast("这个环境不给读剪贴板，长按文本框粘贴"); return; }
+        navigator.clipboard.readText().then((t) => { if (!t.trim()) { showToast("剪贴板是空的"); return; } $("sparkLinesText").value = t; showToast("已读入，点保存生效"); }).catch(() => showToast("读剪贴板被拒了，长按文本框粘贴"));
+      });
+      if ($("sparkLinesReset")) $("sparkLinesReset").addEventListener("click", () => { $("sparkLinesText").value = sparkLinesCsv(sparkLinesDefault()); showToast("已填回预装，点保存生效"); });
+      if ($("sparkLinesSave")) $("sparkLinesSave").addEventListener("click", sparkLinesSaveFromText);
       $("chatNameColor").addEventListener("input", () => {
         const role = currentRole();
         role.nameColor = $("chatNameColor").value;
@@ -18015,6 +18751,10 @@
       let songs = [],
         songIdx = 0;
       const audio = new Audio();
+      // 本地歌曲一响就把牌桌那首轻音乐让出来，免得两层声音叠在一起
+      audio.addEventListener("play", () => {
+        if (typeof bgmStop === "function") { bgmAuto = false; bgmStop(); }
+      });
       let currentUrl = null; // 当前 blob:URL，切换/删除时回收
       let loopMode = settings.loopMode === "one" ? "one" : "list"; // list 列表循环 / one 单曲循环
       const AUDIO_RE = /\.(mp3|wav|m4a|ogg|oga|flac|aac|opus|webm)$/i;
@@ -18047,6 +18787,8 @@
         btn.innerHTML = loopMode === "one" ? ICON_LOOP_ONE : ICON_LOOP_LIST;
         btn.classList.toggle("on", loopMode === "one");
         btn.title = loopMode === "one" ? "单曲循环" : "列表循环";
+        const lbl = $("loopLabel");
+        if (lbl) lbl.textContent = btn.title;
       }
 
       async function loadSongs() {
@@ -18118,9 +18860,15 @@
         if (currentUrl) URL.revokeObjectURL(currentUrl);
         currentUrl = blob ? URL.createObjectURL(blob) : null;
         audio.src = currentUrl || "";
+        try { if (typeof songBallSync === "function") songBallSync(); } catch (e) {}
       }
       function syncPlayBtn() {
-        $("playBtn").textContent = audio.paused ? "▶" : "⏸";
+        const pb = $("playBtn");
+        if (pb) {
+          const paused = audio.paused;
+          pb.classList.toggle("playing", !paused);
+          pb.setAttribute("aria-label", paused ? "播放" : "暂停");
+        }
         const cover = $("musicCover");
         const playing = !audio.paused && songs.length > 0;
         if (playing) {
@@ -18258,6 +19006,107 @@
           playSong(songIdx + 1);
         }
       });
+
+      /* ==================================================================
+         音乐页漂浮球 songBall
+         · 离开音乐页（且不是锁屏）时全局浮着，音乐本身不停
+         · 单击 = 暂停 / 继续；双击 = 回音乐页；可自由拖动，位置记住
+      ================================================================= */
+      function songCurrentScreen() {
+        const a = document.querySelector(".screen.active");
+        return a ? String(a.id || "").replace(/^screen-/, "") : "";
+      }
+      function songBallSync() {
+        const ball = $("songBall");
+        if (!ball) return;
+        const has = !!(songs.length && audio.src);
+        const scr = songCurrentScreen();
+        const show = has && scr !== "music" && scr !== "lock";
+        ball.classList.toggle("hide", !show);
+        const playing = has && !audio.paused;
+        ball.classList.toggle("playing", playing);
+        ball.title = playing ? "音乐播放中 · 单击暂停 · 双击进音乐" : "已暂停 · 单击播放 · 双击进音乐";
+        ball.setAttribute("aria-pressed", playing ? "true" : "false");
+      }
+      (function bindSongBall() {
+        const ball = $("songBall");
+        const box = document.querySelector(".phone-container");
+        if (!ball || !box) return;
+        const KEY = "rp_song_ball";
+        let pos = null;
+        try { pos = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { pos = null; }
+        function place() {
+          const w = box.clientWidth || 392, h = box.clientHeight || 800;
+          const bw = ball.offsetWidth || 46, bh = ball.offsetHeight || 46;
+          if (!pos || typeof pos.x !== "number") pos = { x: 14, y: h - bh - 96 };
+          pos.x = Math.min(Math.max(6, pos.x), Math.max(6, w - bw - 6));
+          pos.y = Math.min(Math.max(56, pos.y), Math.max(56, h - bh - 14));
+          ball.style.left = pos.x + "px";
+          ball.style.top = pos.y + "px";
+        }
+        function save() {
+          try { localStorage.setItem(KEY, JSON.stringify({ x: Math.round(pos.x), y: Math.round(pos.y) })); } catch (e) {}
+        }
+        function goMusic() {
+          showScreen("music");
+          songBallSync();
+        }
+        function togglePlay() {
+          if (!songs.length || !audio.src) {
+            showToast("音乐页还没有歌，先去导入");
+            goMusic();
+            return;
+          }
+          if (audio.paused) {
+            audio.play().then(songBallSync).catch(() => { onPlayError(); songBallSync(); });
+          } else {
+            audio.pause();
+          }
+          songBallSync();
+        }
+        let drag = null, moved = false, tapTimer = null;
+        ball.addEventListener("pointerdown", (e) => {
+          drag = { sx: e.clientX, sy: e.clientY, ox: pos.x, oy: pos.y, id: e.pointerId };
+          moved = false;
+          ball.classList.add("dragging");
+          try { ball.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+        ball.addEventListener("pointermove", (e) => {
+          if (!drag || e.pointerId !== drag.id) return;
+          const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+          if (!moved && Math.sqrt(dx * dx + dy * dy) > 5) moved = true;
+          if (!moved) return;
+          e.preventDefault();
+          pos.x = drag.ox + dx;
+          pos.y = drag.oy + dy;
+          place();
+        });
+        const finish = (e) => {
+          if (!drag || (e && e.pointerId !== drag.id)) return;
+          const didMove = moved;
+          drag = null;
+          ball.classList.remove("dragging");
+          if (didMove) { save(); return; }
+          // 单击 / 双击：260ms 内再来一下算双击（进音乐页），否则算单击（暂停 / 播放）
+          if (tapTimer) {
+            clearTimeout(tapTimer);
+            tapTimer = null;
+            goMusic();
+            return;
+          }
+          tapTimer = setTimeout(() => {
+            tapTimer = null;
+            togglePlay();
+          }, 260);
+        };
+        ball.addEventListener("pointerup", finish);
+        ball.addEventListener("pointercancel", () => { drag = null; ball.classList.remove("dragging"); });
+        window.addEventListener("resize", place);
+        audio.addEventListener("play", songBallSync);
+        audio.addEventListener("pause", songBallSync);
+        place();
+        songBallSync();
+      })();
  
       /* ==================================================================
    十三、备忘 + 经期提醒（前三天提醒）
@@ -20192,6 +21041,11 @@ $("cardAvatarFile").addEventListener("change", () => {
         $("apiKey").value = settings.apiKey;
         $("apiMyName").value = settings.myName || "";
         $("apiTemp").value = settings.temperature;
+        if ($("ttsOn")) $("ttsOn").value = settings.ttsOnline ? "on" : "off";
+        if ($("ttsUrl")) $("ttsUrl").value = settings.ttsUrl || "";
+        if ($("ttsKey")) $("ttsKey").value = settings.ttsKey || "";
+        if ($("ttsVoice")) $("ttsVoice").value = settings.ttsVoice || "";
+        if ($("ttsAuto")) $("ttsAuto").value = settings.ttsAutoNext === false ? "off" : "on";
       }
       $("apiSave").addEventListener("click", () => {
         settings.apiMode = $("apiMode").value;
@@ -20209,6 +21063,28 @@ $("cardAvatarFile").addEventListener("change", () => {
         $("apiTestResult").textContent = "正在测试…";
         const res = await apiReply({ system: "", memoryBlock: "", worldBlock: "", historyMsgs: [], userText: "你好，请用一句话打个招呼。" });
         $("apiTestResult").textContent = res.ok ? "✓ 连接成功：" + res.text : "✗ " + res.reason;
+      });
+      // 朗读设置：保存 + 试听（试听会把命中的是哪一层写出来）
+      if ($("ttsSave")) $("ttsSave").addEventListener("click", () => {
+        settings.ttsOnline = $("ttsOn").value === "on";
+        settings.ttsUrl = $("ttsUrl").value.trim();
+        settings.ttsKey = $("ttsKey").value.trim();
+        settings.ttsVoice = $("ttsVoice").value.trim();
+        if ($("ttsAuto")) settings.ttsAutoNext = $("ttsAuto").value !== "off";
+        persistAll();
+        showToast(settings.ttsOnline ? "朗读设置已保存（在线语音已开）" : "朗读设置已保存（在线语音关）");
+      });
+      if ($("ttsTest")) $("ttsTest").addEventListener("click", async () => {
+        settings.ttsOnline = $("ttsOn").value === "on";
+        settings.ttsUrl = $("ttsUrl").value.trim();
+        settings.ttsKey = $("ttsKey").value.trim();
+        settings.ttsVoice = $("ttsVoice").value.trim();
+        if ($("ttsAuto")) settings.ttsAutoNext = $("ttsAuto").value !== "off";
+        persistAll();
+        const box = $("ttsTestResult");
+        box.textContent = "正在试…";
+        const r = await ttsProbe("Hello, this is a voice test.");
+        box.textContent = `${r.ok ? "✓" : "✗"} 走的是「${r.layer}」：${r.detail}`;
       });
  
       /* ==================================================================
@@ -20496,6 +21372,10 @@ $("cardAvatarFile").addEventListener("change", () => {
           root.removeProperty("--bg-2");
           root.removeProperty("--bg-3");
         }
+        // 火花徽章是按主色算出来的 SVG 颜色，换主色后要重画一次
+        try { renderSpark(); } catch (e) {}
+        // 火花卡上的莫比乌斯环同理，跟着主色重刷
+        try { sparkPaintRing(); } catch (e) {}
       }
       // 主色换完问一句：要不要连全局背景一起换（两层确认，第二层是危险确认）
       const ACCENT_LABEL = { purple: "柔紫", blue: "冰蓝", pink: "粉雾" };
@@ -23953,6 +24833,8 @@ $("cardAvatarFile").addEventListener("change", () => {
         if ($("omSakura")) $("omSakura").classList.add("hide");
         if ($("omInputBar")) $("omInputBar").classList.add("hide");
         omApplyBack();
+        bgmEnterTable();
+        bgmBallSync();
       }
 
       /* ---------- 中间那张牌：刚抽走的那张，翻开展示一下 ---------- */
@@ -24174,6 +25056,8 @@ $("cardAvatarFile").addEventListener("change", () => {
           line: name + "：" + (line || ""),
           mood: mine ? "win" : "lose",
         });
+        // 进结算页：牌桌音乐球收起，音乐淡出停掉（不只停球，声音也停）
+        try { bgmPauseForResult(); } catch (e) {}
         // 累计战绩那一行
         const sum = omRecordSummary(omState.roleId);
         if ($("omResultStats")) {
@@ -24555,7 +25439,7 @@ $("cardAvatarFile").addEventListener("change", () => {
         const talk = (omState && omState.talk) || [];
         const mine = omState && omState.mineOn ? talk.filter((m) => m.who === "me").slice(-1)[0] : null;
         box.innerHTML = mine
-          ? `<div class="om-bub me tail" title="双击看这局的完整记录">${escapeHtml(mine.text)}</div>`
+          ? `<div class="om-bub-wrap tail"><div class="om-bub me" title="双击看这局的完整记录">${escapeHtml(mine.text)}</div></div>`
           : "";
       }
       function omRender() {
@@ -24636,6 +25520,8 @@ $("cardAvatarFile").addEventListener("change", () => {
         // 准备页收起，进牌桌
         $("omReady").classList.remove("show");
         $("omResult").classList.remove("show");
+        // 从结算页点「再来一局」回来：音乐球回位，音乐按设置接着放
+        try { bgmEnterTable(); bgmBallSync(); } catch (e) {}
         $("omBackSheet").classList.remove("show");
         $("omBody").classList.add("show");
         omFinalClean();
@@ -25506,6 +26392,8 @@ $("cardAvatarFile").addEventListener("change", () => {
         if ($("omStage")) $("omStage").innerHTML = "";
         if ($("omMid")) $("omMid").classList.remove("showing");
         omCloseTalk();
+        bgmLeaveTable();
+        bgmBallSync();
       }
 
       /* ---------- 大厅 / 战绩界面 ---------- */
@@ -26070,15 +26958,110 @@ $("cardAvatarFile").addEventListener("change", () => {
         if (kind === "word" || kind === "phrase") return false;
         return langLooksSentence(w && w.original);
       }
-      function speakLang(text, code) {
-        if (!("speechSynthesis" in window) || !text) { showToast("这台设备不支持朗读"); return; }
+      /* ---------- 朗读：三层兜底 ----------
+         ① 包内音频：LANG_AUDIO 表（现在留空，以后把文件放进 assets/tts 并填表即可，完全离线）
+         ② 在线语音：设置 → 接口 → 朗读 里填地址/钥匙，返回音频就播，听过一次缓存到 IndexedDB
+         ③ 系统语音：WebView 自带（国内安卓常缺英文音），最后才走这条
+         三层都不可用时给一句能照着做的提示，而不是干瞪眼 */
+      const LANG_AUDIO = {}; // 例：{ "en|banquet": "assets/tts/banquet.mp3" }
+      function langAudioKey(text, code) { return `${String(code || "en").toLowerCase()}|${String(text || "").trim().toLowerCase()}`; }
+      function langLocalAudio(text, code) { return LANG_AUDIO[langAudioKey(text, code)] || ""; }
+      let ttsCacheMem = new Map();
+      function ttsCacheId(text, code) { return "tts:" + langAudioKey(text, code); }
+      function ttsPlayUrl(src, onDone) {
+        try {
+          const a = new Audio();
+          a.onended = () => { if (src.indexOf("blob:") === 0) URL.revokeObjectURL(src); if (onDone) onDone(true); };
+          a.onerror = () => { if (onDone) onDone(false); };
+          a.src = src;
+          const p = a.play();
+          if (p && p.catch) p.catch(() => { showToast("没播出来，点一下屏幕再试一次"); if (onDone) onDone(false); });
+        } catch (e) { if (onDone) onDone(false); }
+      }
+      function ttsBuildUrl(text, code) {
+        let u = String(settings.ttsUrl || "").trim();
+        if (!u) return "";
+        const lang = TTS_LOCALE[code] || "en-US";
+        const voice = String(settings.ttsVoice || "").trim();
+        if (/\{(text|lang|voice)\}/.test(u)) {
+          return u.replace(/\{text\}/g, encodeURIComponent(text)).replace(/\{lang\}/g, encodeURIComponent(lang)).replace(/\{voice\}/g, encodeURIComponent(voice));
+        }
+        u += (u.indexOf("?") >= 0 ? "&" : "?") + "text=" + encodeURIComponent(text) + "&lang=" + encodeURIComponent(lang);
+        if (voice) u += "&voice=" + encodeURIComponent(voice);
+        return u;
+      }
+      async function ttsCachedBlob(text, code) {
+        const key = ttsCacheId(text, code);
+        if (ttsCacheMem.has(key)) return ttsCacheMem.get(key);
+        const hit = await idbGet(key);
+        const blob = hit && hit.blob ? hit.blob : null;
+        if (blob) ttsCacheMem.set(key, blob);
+        return blob;
+      }
+      // 拉一次在线音频；失败返回 null，让调用方接着往下兜底
+      async function ttsOnlineBlob(text, code) {
+        if (!settings.ttsOnline) return null;
+        const url = ttsBuildUrl(text, code);
+        if (!url) return null;
+        const cached = await ttsCachedBlob(text, code);
+        if (cached) return cached;
+        const headers = {};
+        const k = String(settings.ttsKey || "").trim();
+        if (k) { headers.Authorization = "Bearer " + k; headers["Ocp-Apim-Subscription-Key"] = k; }
+        try {
+          const r = await fetch(url, { method: "GET", headers });
+          if (!r.ok) return null;
+          const blob = await r.blob();
+          if (!blob || !blob.size) return null;
+          ttsCacheMem.set(ttsCacheId(text, code), blob);
+          idbPut({ id: ttsCacheId(text, code), kind: "tts", name: String(text).slice(0, 40), blob });
+          return blob;
+        } catch (e) { return null; }
+      }
+      // 系统语音：直接读，不再先拦（有的内核 getVoices 返回空/语言码不标准，先拦会误伤）；
+      // 只在「确实一个音都没发出来」时给一句能照着做的提示
+      function ttsSystem(text, code) {
+        if (!("speechSynthesis" in window)) { showToast("这台设备没有朗读引擎：设置 → 接口 → 朗读 里开在线语音"); return; }
         try {
           speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
           u.lang = TTS_LOCALE[code] || "en-US";
           u.rate = code === "ja" || code === "ko" ? 0.95 : 1;
           speechSynthesis.speak(u);
+          setTimeout(() => {
+            if (speechSynthesis.speaking || speechSynthesis.pending) return;
+            const vs = speechSynthesis.getVoices() || [];
+            showToast(vs.length ? "这句没读出来：系统语音里可能缺这种语言，设置 → 接口 → 朗读 里可开在线语音" : "系统没有语音引擎：设置 → 接口 → 朗读 里可开在线语音");
+          }, 1200);
         } catch (e) { showToast("朗读失败"); }
+      }
+      // 关键：没配在线接口时整条链路同步走完，系统朗读仍在「点击」这一次手势里
+      // （原来先 await 在线查询再读，某些 WebView 会当成非用户触发，直接不出声）
+      function speakLang(text, code) {
+        const t = String(text || "").trim();
+        if (!t) return;
+        const local = langLocalAudio(t, code);
+        if (local) { ttsPlayUrl(local); return; }
+        const online = !!(settings.ttsOnline && String(settings.ttsUrl || "").trim());
+        if (!online) { ttsSystem(t, code); return; }
+        ttsOnlineBlob(t, code).then((blob) => {
+          if (blob) ttsPlayUrl(URL.createObjectURL(blob));
+          else ttsSystem(t, code);
+        }).catch(() => ttsSystem(t, code));
+      }
+      // 设置页「试听一句」：把三层结果说清楚，方便判断卡在哪一层
+      async function ttsProbe(say) {
+        const text = say || "Hello, this is a voice test.";
+        const local = langLocalAudio(text, "en");
+        if (local) return { layer: "包内音频", ok: true, detail: local };
+        const blob = await ttsOnlineBlob(text, "en");
+        if (blob) { ttsPlayUrl(URL.createObjectURL(blob)); return { layer: "在线语音", ok: true, detail: Math.round(blob.size / 1024) + " KB" }; }
+        if (!("speechSynthesis" in window)) return { layer: "系统语音", ok: false, detail: "这台设备没有 speechSynthesis" };
+        const vs = speechSynthesis.getVoices() || [];
+        const has = vs.some((v) => String(v.lang || "").toLowerCase().indexOf("en") === 0);
+        if (vs.length && !has) return { layer: "系统语音", ok: false, detail: "系统语音里没有英文音（共 " + vs.length + " 个）" };
+        ttsSystem(text, "en");
+        return { layer: "系统语音", ok: vs.length > 0, detail: vs.length ? "已交给系统朗读" : "系统没有语音引擎" };
       }
       // 按简化 SM-2 推进：对 → 阶段+1；错 → 回阶段 1
       function langAdvance(w, correct) {
@@ -26347,6 +27330,8 @@ $("cardAvatarFile").addEventListener("change", () => {
           return;
         }
         langOpenDrawer(arr[j].id);
+        // 翻到下一条就自动读一遍（设置里能关）
+        if (settings.ttsAutoNext !== false) { try { speakLang(arr[j].original, arr[j].lang); } catch (e) {} }
       }
 
       /* ---------- 全屏看图：双击放大、双指捏合、旋转横屏 ---------- */
@@ -28066,6 +29051,49 @@ $("cardAvatarFile").addEventListener("change", () => {
 
       function ptSaveAll() { lsSet(PT_KEY, ptCustom); lsSet(PT_CART_KEY, ptCart); lsSet(PT_EXTRA_KEY, ptExtra); }
       function ptKeyOf(catName, subName) { return `${catName}/${subName}`; }
+      /* ---------- 显示名覆盖 ----------
+         只改「看得见的那个名字」，数据键（分类名 / 大类+小类）一律不动：
+         所以给小类改名不会牵连 ptExtra.items 里的「大类/小类」键，里面食材一个都不会丢。
+         存法：ptExtra.labels = { "cat:肉类": "荤菜", "sub:肉类/禽肉类": "鸡鸭" } */
+      function ptLabelMap() {
+        if (!ptExtra.labels || typeof ptExtra.labels !== "object" || Array.isArray(ptExtra.labels)) ptExtra.labels = {};
+        return ptExtra.labels;
+      }
+      function ptLabelKey(kind, catName, subName) {
+        return kind === "cat" ? `cat:${catName}` : `sub:${catName}/${subName}`;
+      }
+      function ptNameOf(kind, catName, subName) {
+        const base = kind === "cat" ? catName : subName;
+        const v = ptLabelMap()[ptLabelKey(kind, catName, subName)];
+        return typeof v === "string" && v.trim() ? v.trim() : base;
+      }
+      function ptSetName(kind, catName, subName, value) {
+        const base = kind === "cat" ? catName : subName;
+        const t = String(value == null ? "" : value).trim().slice(0, 12);
+        const map = ptLabelMap();
+        const k = ptLabelKey(kind, catName, subName);
+        if (!t || t === base) delete map[k]; else map[k] = t;
+        ptSaveAll();
+        return t || base;
+      }
+      function ptRenameCat(catName) {
+        const cur = ptNameOf("cat", catName);
+        showPrompt(`给这个分类改个名字（留空恢复「${catName}」）`, "比如：荤菜", (v) => {
+          if (v == null) return;
+          const after = ptSetName("cat", catName, "", v);
+          renderPantry();
+          showToast(after === cur ? "名字没变" : `分类改成了「${after}」`);
+        }, cur);
+      }
+      function ptRenameSub(catName, subName) {
+        const cur = ptNameOf("sub", catName, subName);
+        showPrompt(`给这个小类改个名字（留空恢复「${subName}」）`, "比如：鸡鸭", (v) => {
+          if (v == null) return;
+          const after = ptSetName("sub", catName, subName, v);
+          renderPantry();
+          showToast(after === cur ? "名字没变" : `小类改成了「${after}」`);
+        }, cur);
+      }
       function ptHiddenItem(catName, subName, name) {
         const l = ptExtra.hideItems[ptKeyOf(catName, subName)];
         return Array.isArray(l) && l.indexOf(name) >= 0;
@@ -28194,7 +29222,7 @@ $("cardAvatarFile").addEventListener("change", () => {
         });
       }
       function ptNewItem(cat, sub) {
-        showPrompt("添加食材", `加到「${sub.name}」，比如：鹌鹑蛋`, (v) => {
+        showPrompt("添加食材", `加到「${ptNameOf("sub", cat.name, sub.name)}」，比如：鹌鹑蛋`, (v) => {
           const name = String(v || "").trim().slice(0, 10);
           if (!name) return;
           if (cat.mine) {
@@ -28214,6 +29242,49 @@ $("cardAvatarFile").addEventListener("change", () => {
         });
       }
       function ptCartHas(n) { return ptCart.indexOf(n) >= 0; }
+      /* 手势层要用的三个「动作」，原来都写在 bindCook 的匿名函数里，挪到模块级方便复用 */
+      function ptAddCatNow() {
+        showPrompt("新分类叫什么？", "比如：零食、卤味", (v) => {
+          const name = String(v || "").trim().slice(0, 8);
+          if (!name) return;
+          const all = ptAllCats();
+          const dup = all.findIndex((c) => c.name === name || ptNameOf("cat", c.name) === name);
+          if (dup >= 0) {
+            ptCat = dup; ptSub = 0; ptSelReset(); renderPantry();
+            showToast("已经有这个分类了，直接往里加小类就行");
+            return;
+          }
+          ptCustom.push({ name, items: [] });
+          ptSaveAll();
+          ptCat = ptAllCats().length - 1;
+          ptSub = 0;
+          ptSelReset();
+          renderPantry();
+          showToast("分类建好了，点「添加食材」往里加");
+        });
+      }
+      function ptAddItemNow() {
+        const ctx = ptSelCtx();
+        if (!ctx || !ctx.sub) return;
+        ptNewItem(ctx.cat, ctx.sub);
+      }
+      function ptDelItemNow(name) {
+        const ctx = ptSelCtx();
+        if (!ctx || !ctx.cat || !ctx.sub) return;
+        showConfirm(`从「${ptNameOf("sub", ctx.cat.name, ctx.sub.name)}」里删掉「${name}」？`, () => {
+          if (ctx.cat.mine) {
+            const c = ptCustom.find((x) => x.name === ctx.cat.name);
+            if (c && Array.isArray(c.items)) c.items = c.items.filter((x) => x !== name);
+          } else {
+            ptHideItem(ctx.cat.name, ctx.sub.name, name);
+          }
+          const ci = ptCart.indexOf(name);
+          if (ci >= 0) ptCart.splice(ci, 1);
+          ptSaveAll();
+          renderPantry();
+          showToast(`已删掉「${name}」`);
+        }, { danger: true, okText: "删掉" });
+      }
       function ptToggle(n) {
         const i = ptCart.indexOf(n);
         if (i >= 0) ptCart.splice(i, 1); else ptCart.push(n);
@@ -28238,10 +29309,10 @@ $("cardAvatarFile").addEventListener("change", () => {
         if (ptSub >= subs.length) ptSub = 0;
         const sub = subs[ptSub] || { items: [] };
         const mine = ptIsMine(cat);
-        $("ptCats").innerHTML = cats.map((c, i) => `<button type="button" class="pt-cat${i === ptCat ? " on" : ""}" data-cat="${i}">${escapeHtml(c.name)}</button>`).join("")
+        $("ptCats").innerHTML = cats.map((c, i) => `<button type="button" class="pt-cat${i === ptCat ? " on" : ""}" data-cat="${i}">${escapeHtml(ptNameOf("cat", c.name))}</button>`).join("")
           + '<button type="button" class="pt-cat add" data-addcat="1">＋ 分类</button>';
         $("ptSubs").innerHTML = (subs.length > 1 || !mine
-          ? subs.map((s, i) => `<button type="button" class="pt-sub${i === ptSub ? " on" : ""}" data-sub="${i}">${escapeHtml(s.name)}</button>`).join("")
+          ? subs.map((s, i) => `<button type="button" class="pt-sub${i === ptSub ? " on" : ""}" data-sub="${i}">${escapeHtml(ptNameOf("sub", cat.name, s.name))}</button>`).join("")
           : "")
           + (mine ? "" : '<button type="button" class="pt-sub add" data-addsub="1">＋ 小类</button>');
         const items = sub.items || [];
@@ -28344,6 +29415,8 @@ $("cardAvatarFile").addEventListener("change", () => {
         if (d.mode === "pick") {
           ptSuppressClick = true;
           setTimeout(() => { ptSuppressClick = false; }, 150);
+          // 只有食材能进多选；小类长按不动就是不动（以前这里会把小类名当食材塞进选中列表）
+          if (d.kind !== "item") return;
           ptSelMode = true;
           ptSel = [d.name];
           renderPantry();
@@ -28361,7 +29434,7 @@ $("cardAvatarFile").addEventListener("change", () => {
         if (!d || d.ghost) return;
         const g = document.createElement("div");
         g.className = "pt-ghost" + (d.kind === "sub" ? " sub" : "");
-        g.textContent = d.name;
+        g.textContent = d.kind === "sub" ? ptNameOf("sub", d.cat, d.name) : d.name;
         document.body.appendChild(g);
         d.ghost = g;
         ptGhostMove(x, y);
@@ -28418,7 +29491,7 @@ $("cardAvatarFile").addEventListener("change", () => {
             if (err) { showToast(err); return; }
             ptSub = +subEl.dataset.sub;
             renderPantry();
-            showToast(`「${d.name}」移到了 ${cat.name}・${target.name}`);
+            showToast(`「${d.name}」移到了 ${ptNameOf("cat", cat.name)}・${ptNameOf("sub", cat.name, target.name)}`);
             return;
           }
           if (el && el.closest(".pt-cat[data-cat]")) { showToast("要放进下面的小类里，在这个大类上停一会儿它会自己摊开"); return; }
@@ -28433,7 +29506,7 @@ $("cardAvatarFile").addEventListener("change", () => {
         if (err) { showToast(err); return; }
         ptCat = +catEl.dataset.cat; ptSub = 0;
         renderPantry();
-        showToast(`小类「${d.name}」连食材一起搬到了「${toCat.name}」`);
+        showToast(`小类「${ptNameOf("sub", d.cat, d.name)}」连食材一起搬到了「${ptNameOf("cat", toCat.name)}」`);
       }
       function ptEditItem(name) {
         const ctx = ptSelCtx();
@@ -28452,8 +29525,8 @@ $("cardAvatarFile").addEventListener("change", () => {
         const ctx = ptSelCtx();
         if (!ctx || !ptSel.length) return;
         const blocks = ctx.cats.filter((c) => !ptIsMine(c)).map((c) => `
-          <div class="ck-hint" style="margin-top:10px;font-weight:600">${escapeHtml(c.name)}</div>
-          <div class="pt-chiprow">${(c.subs || []).map((s) => `<button type="button" class="ck-ngsel" data-tocat="${escapeHtml(c.name)}" data-tosub="${escapeHtml(s.name)}">${escapeHtml(s.name)}</button>`).join("")}</div>
+          <div class="ck-hint" style="margin-top:10px;font-weight:600">${escapeHtml(ptNameOf("cat", c.name))}</div>
+          <div class="pt-chiprow">${(c.subs || []).map((s) => `<button type="button" class="ck-ngsel" data-tocat="${escapeHtml(c.name)}" data-tosub="${escapeHtml(s.name)}">${escapeHtml(ptNameOf("sub", c.name, s.name))}</button>`).join("")}</div>
         `).join("");
         ckOpenSheet(`
           <div class="ck-sheet-title">把选中的 ${ptSel.length} 样移到</div>
@@ -28471,7 +29544,7 @@ $("cardAvatarFile").addEventListener("change", () => {
           ckCloseSheet();
           ptSelMode = false; ptSel = [];
           renderPantry();
-          showToast(bad.length ? `挪了 ${ok} 个，${bad.length} 个没动（${bad[0]}）` : `已经移到「${b.dataset.tosub}」`);
+          showToast(bad.length ? `挪了 ${ok} 个，${bad.length} 个没动（${bad[0]}）` : `已经移到「${ptNameOf("sub", b.dataset.tocat, b.dataset.tosub)}」`);
         }));
       }
       function ptSelAddCart() {
@@ -28964,101 +30037,121 @@ $("cardAvatarFile").addEventListener("change", () => {
           } catch (err) {}
           restore();
         })();
-        if ($("ptCats")) $("ptCats").addEventListener("click", (e) => {
-          const addc = e.target.closest("[data-addcat]");
-          if (addc) {
-            showPrompt("新分类叫什么？", "例如：零食、卤味", (v) => {
-              const name = String(v || "").trim();
-              if (!name) return;
-              const dup = ptCustom.findIndex((c) => c.name === name.slice(0, 8));
-              if (dup >= 0 || PT_LIB.some((c) => c.name === name.slice(0, 8))) {
-                const all = ptAllCats();
-                ptCat = Math.max(0, all.findIndex((c) => c.name === name.slice(0, 8)));
-                ptSub = 0;
-                renderPantry();
-                showToast("已经有这个分类了，直接往里加小类就行");
-                return;
-              }
-              ptCustom.push({ name: name.slice(0, 8), items: [] });
-              ptSaveAll();
-              ptCat = ptAllCats().length - 1;
-              ptSub = 0;
-              renderPantry();
-              showToast("分类建好了，点「添加食材」往里加");
-            });
-            return;
+        /* ---------- 食材库统一手势层 ----------
+           三个容器各只绑一次 click / pointerdown，按「点位」分派动作：
+             单击 = 主操作（切分类 / 切小类 / 勾选食材）
+             双击 320ms 内 = 改名（分类、小类走显示名覆盖，食材走原来的物理改名）
+             长按 380ms 不动 = 进多选（目前只对食材开放，分类和小类留到下一批）
+             长按后继续拖 = 移动（食材→别的小类，小类→别的大类）
+           以后新加的按钮只要带同样 data-* 就自动继承这套手势，不用再补一遍 */
+        function ptZoneOf(el) {
+          if (!el || !el.closest) return "";
+          if (el.closest("#ptCats")) return "cats";
+          if (el.closest("#ptSubs")) return "subs";
+          if (el.closest("#ptGrid")) return "grid";
+          return "";
+        }
+        function ptHitOf(el) {
+          const zone = ptZoneOf(el);
+          if (!zone) return null;
+          if (zone === "cats") {
+            if (el.closest("[data-addcat]")) return { kind: "addcat" };
+            const b = el.closest(".pt-cat[data-cat]");
+            return b ? { kind: "cat", idx: +b.dataset.cat } : null;
           }
-          const b = e.target.closest("[data-cat]");
-          if (!b) return;
-          ptCat = +b.dataset.cat;
-          ptSub = 0;
-          ptSelReset();
-          renderPantry();
-        });
-        if ($("ptSubs")) $("ptSubs").addEventListener("click", (e) => {
-          const add = e.target.closest("[data-addsub]");
-          if (add) {
+          if (zone === "subs") {
+            if (el.closest("[data-addsub]")) return { kind: "addsub" };
+            const b = el.closest(".pt-sub[data-sub]");
+            return b ? { kind: "sub", idx: +b.dataset.sub } : null;
+          }
+          const delBtn = el.closest("[data-delitem]");
+          if (delBtn) return { kind: "delitem", name: delBtn.dataset.delitem };
+          if (el.closest("[data-additem]")) return { kind: "additem" };
+          const cell = el.closest(".pt-item[data-item]");
+          return cell ? { kind: "item", name: cell.dataset.item } : null;
+        }
+        function ptOnClick(e) {
+          const hit = ptHitOf(e.target);
+          if (!hit) return;
+          const now = Date.now();
+          // 判断是不是同一点位上的第二下
+          const dbl = (sig) => {
+            const same = ptTapSig === sig && now - ptTapAt < 320;
+            if (same) { ptTapSig = ""; ptTapAt = 0; }
+            return same;
+          };
+          const remember = (sig) => { ptTapSig = sig; ptTapAt = now; };
+
+          if (hit.kind === "addcat") { ptAddCatNow(); return; }
+          if (hit.kind === "addsub") {
             const cat = ptAllCats()[ptCat];
             if (cat && !ptIsMine(cat)) ptNewSub(cat);
             return;
           }
-          const b = e.target.closest("[data-sub]");
-          if (!b) return;
-          ptSub = +b.dataset.sub;
-          ptSelReset();
-          renderPantry();
-        });
-        const ptAddItem = () => {
-          const cat = ptAllCats()[ptCat];
-          if (!cat) return;
-          const subs = ptSubsOf(cat);
-          const sub = subs[ptSub] || subs[0];
-          if (!sub) return;
-          ptNewItem(cat, sub);
-        };
-        if ($("ptGrid")) $("ptGrid").addEventListener("click", (e) => {
-          const del = e.target.closest("[data-delitem]");
-          if (del) { e.stopPropagation(); return; }
-          if (e.target.closest("[data-additem]")) { ptAddItem(); return; }
-          const cell = e.target.closest("[data-item]");
-          if (!cell) return;
+          if (hit.kind === "additem") { ptAddItemNow(); return; }
+          if (hit.kind === "delitem") { ptDelItemNow(hit.name); return; }
           if (ptSuppressClick) return;
-          const name = cell.dataset.item;
+
+          if (hit.kind === "cat") {
+            const cat = ptAllCats()[hit.idx];
+            if (!cat) return;
+            if (dbl("c" + hit.idx)) { ptRenameCat(cat.name); return; }
+            remember("c" + hit.idx);
+            ptCat = hit.idx;
+            ptSub = 0;
+            ptSelReset();
+            renderPantry();
+            return;
+          }
+          if (hit.kind === "sub") {
+            const ctx = ptSelCtx();
+            if (!ctx) return;
+            const s = ctx.cats[ptCat] && ptSubsOf(ctx.cats[ptCat])[hit.idx];
+            if (!s) return;
+            if (dbl("s" + hit.idx)) { ptRenameSub(ctx.cat.name, s.name); return; }
+            remember("s" + hit.idx);
+            ptSub = hit.idx;
+            ptSelReset();
+            renderPantry();
+            return;
+          }
+          // 食材
+          const name = hit.name;
           if (ptSelMode) { ptSelToggle(name); return; }
-          const now = Date.now();
-          const same = ptLastTap.name === name && now - ptLastTap.at < 320;
-          if (same) {
-            // 第二次轻点＝撤销刚才那次勾选，并进改名
-            if (ptCartHas(name) !== ptLastTap.prevOn) ptToggle(name);
-            ptLastTap = { name: "", at: 0, prevOn: false };
+          if (dbl("i" + name)) {
+            // 第二下＝顺手撤回刚才那次勾选，然后进改名
+            if (ptCartHas(name) !== ptTapPrevOn) ptToggle(name);
             ptEditItem(name);
             return;
           }
-          ptLastTap = { name, at: now, prevOn: ptCartHas(name) };
+          ptTapPrevOn = ptCartHas(name);
+          remember("i" + name);
           ptToggle(name);
-        });
-        // 长按：不动直接抬＝进多选；接着移动＝拖拽（食材→小类，小类→大类）
-        if ($("ptGrid")) $("ptGrid").addEventListener("pointerdown", (e) => {
+        }
+        function ptOnDown(e) {
           if (e.button !== undefined && e.button !== 0) return;
-          const cell = e.target.closest(".pt-item[data-item]");
-          if (!cell) return;
-          const cat = ptAllCats()[ptCat];
-          if (!cat) return;
-          const subs = ptSubsOf(cat);
-          const sub = subs[ptSub] || subs[0];
-          if (!sub) return;
-          ptPressStart(e, { kind: "item", name: cell.dataset.item, cat: cat.name, sub: sub.name, cell });
-        });
-        if ($("ptSubs")) $("ptSubs").addEventListener("pointerdown", (e) => {
-          if (e.button !== undefined && e.button !== 0) return;
+          const zone = ptZoneOf(e.target);
+          if (zone !== "grid" && zone !== "subs") return;
+          const ctx = ptSelCtx();
+          if (!ctx) return;
+          if (zone === "grid") {
+            const cell = e.target.closest(".pt-item[data-item]");
+            if (!cell) return;
+            ptPressStart(e, { kind: "item", name: cell.dataset.item, cat: ctx.cat.name, sub: ctx.sub.name, cell });
+            return;
+          }
           const chip = e.target.closest(".pt-sub[data-sub]");
           if (!chip) return;
-          const cat = ptAllCats()[ptCat];
-          if (!cat) return;
-          const subs = ptSubsOf(cat);
-          const s = subs[+chip.dataset.sub];
+          const s = ptSubsOf(ctx.cat)[+chip.dataset.sub];
           if (!s) return;
-          ptPressStart(e, { kind: "sub", name: s.name, cat: cat.name, sub: s.name, cell: chip });
+          ptPressStart(e, { kind: "sub", name: s.name, cat: ctx.cat.name, sub: s.name, cell: chip });
+        }
+        let ptTapSig = "", ptTapAt = 0, ptTapPrevOn = false;
+        ["ptCats", "ptSubs", "ptGrid"].forEach((id) => {
+          const box = $(id);
+          if (!box) return;
+          box.addEventListener("click", ptOnClick);
+          box.addEventListener("pointerdown", ptOnDown);
         });
         if ($("ptSelMove")) $("ptSelMove").addEventListener("click", ptSelMoveSheet);
         if ($("ptSelAdd")) $("ptSelAdd").addEventListener("click", ptSelAddCart);
@@ -29067,23 +30160,7 @@ $("cardAvatarFile").addEventListener("change", () => {
           ptSelMode = false; ptSel = [];
           renderPantry();
         });
-        if ($("ptGrid")) $("ptGrid").addEventListener("click", (e) => {
-          const del = e.target.closest("[data-delitem]");
-          if (!del) return;
-          const name = del.dataset.delitem;
-          showConfirm(`把「${name}」从这个分类里删掉？`, () => {
-            // 只有自建分类才有 ×，直接改 ptCustom 里那一条（ptAllCats 给的是副本）
-            const target = ptAllCats()[ptCat];
-            const c = target && ptCustom.find((x) => x.name === target.name);
-            if (!c) return;
-            c.items = (c.items || []).filter((n) => n !== name);
-            ptCart = ptCart.filter((n) => n !== name);
-            ptSaveAll();
-            renderPantry();
-            ptSyncBadge();
-          }, { danger: true, okText: "删除" });
-        });
-        if ($("ptAddIng")) $("ptAddIng").addEventListener("click", ptAddItem);
+        if ($("ptAddIng")) $("ptAddIng").addEventListener("click", ptAddItemNow);
         if ($("ptClear")) $("ptClear").addEventListener("click", () => {
           if (!ptCart.length) return;
           ptCart = [];
@@ -29123,6 +30200,197 @@ $("cardAvatarFile").addEventListener("change", () => {
         document.addEventListener("visibilitychange", () => {
           if (!document.hidden && ckState.timers.length) ckTick();
         });
+      })();
+
+      /* ==========================================================
+         抽鬼牌轻快纯音乐（Web Audio 现场合成，不占文件、不联网）
+         C 大调 I–V–vi–IV，112BPM，八分音符拨弦 + 低音 + 一层薄回声
+      ========================================================== */
+      let bgmCtx = null, bgmMaster = null, bgmTimer = null, bgmRunning = false, bgmStep = 0, bgmNextAt = 0, bgmAuto = false;
+      const BGM_STEP = 60 / 112 / 2;
+      const BGM_PROG = [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]];
+      const BGM_TUNE = [
+        72, 76, 79, 76, 84, 79, 76, 72,
+        71, 74, 79, 74, 83, 79, 74, 71,
+        69, 72, 76, 72, 81, 76, 72, 69,
+        69, 72, 77, 72, 81, 77, 72, 69,
+      ];
+      const bgmOn = () => !settings || settings.bgmOn !== false;
+
+      function bgmEnsure() {
+        if (bgmCtx) return bgmCtx;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        bgmCtx = new AC();
+        bgmMaster = bgmCtx.createGain();
+        bgmMaster.gain.value = 0;
+        const dl = bgmCtx.createDelay(0.5);
+        dl.delayTime.value = 0.17;
+        const fb = bgmCtx.createGain();
+        fb.gain.value = 0.2;
+        const wet = bgmCtx.createGain();
+        wet.gain.value = 0.16;
+        bgmMaster.connect(bgmCtx.destination);
+        bgmMaster.connect(dl);
+        dl.connect(fb);
+        fb.connect(dl);
+        dl.connect(wet);
+        wet.connect(bgmCtx.destination);
+        return bgmCtx;
+      }
+      function bgmPluck(at, midi, dur, gain, type) {
+        const hz = 440 * Math.pow(2, (midi - 69) / 12);
+        const o = bgmCtx.createOscillator(), g = bgmCtx.createGain();
+        o.type = type || "triangle";
+        o.frequency.setValueAtTime(hz, at);
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.linearRampToValueAtTime(gain, at + 0.014);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+        o.connect(g);
+        g.connect(bgmMaster);
+        o.start(at);
+        o.stop(at + dur + 0.05);
+      }
+      function bgmSchedule() {
+        if (!bgmCtx || !bgmRunning) return;
+        const horizon = bgmCtx.currentTime + 0.26;
+        while (bgmNextAt < horizon) {
+          const s = bgmStep % 32;
+          const ch = BGM_PROG[Math.floor(s / 8) % 4];
+          if (s % 4 === 0) {
+            bgmPluck(bgmNextAt, ch[0] - 24, 0.5, 0.07, "sine");
+            ch.forEach((n) => bgmPluck(bgmNextAt, n, 1.1, 0.011, "sine"));
+          }
+          bgmPluck(bgmNextAt, BGM_TUNE[s], 0.52, 0.07, "triangle");
+          if (s % 8 === 6) bgmPluck(bgmNextAt, BGM_TUNE[s] + 12, 0.3, 0.028, "sine");
+          bgmNextAt += BGM_STEP;
+          bgmStep++;
+        }
+      }
+      function bgmStart() {
+        if (!bgmOn() || bgmRunning) return;
+        if (!bgmEnsure()) return;
+        if (bgmCtx.state === "suspended") bgmCtx.resume();
+        bgmRunning = true;
+        bgmStep = 0;
+        bgmNextAt = bgmCtx.currentTime + 0.1;
+        bgmMaster.gain.cancelScheduledValues(bgmCtx.currentTime);
+        bgmMaster.gain.setValueAtTime(Math.max(bgmMaster.gain.value, 0.0001), bgmCtx.currentTime);
+        bgmMaster.gain.linearRampToValueAtTime(0.7, bgmCtx.currentTime + 0.7);
+        bgmTimer = setInterval(bgmSchedule, 60);
+        bgmSchedule();
+        bgmPaint();
+      }
+      function bgmStop() {
+        if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+        if (!bgmRunning) return;
+        bgmRunning = false;
+        if (bgmCtx && bgmMaster) {
+          bgmMaster.gain.cancelScheduledValues(bgmCtx.currentTime);
+          bgmMaster.gain.setValueAtTime(Math.max(bgmMaster.gain.value, 0.0001), bgmCtx.currentTime);
+          bgmMaster.gain.linearRampToValueAtTime(0.0001, bgmCtx.currentTime + 0.4);
+        }
+        bgmPaint();
+      }
+      // 进牌桌自动起播（只在这一屏默认响），退出时按需关掉
+      function bgmEnterTable() {
+        if (!bgmOn() || bgmRunning) return;
+        bgmStart();
+        bgmAuto = true;
+      }
+      function bgmLeaveTable() {
+        if (!bgmAuto) return;
+        bgmAuto = false;
+        bgmStop();
+      }
+      function bgmPaint() {
+        const b = document.getElementById("musicBall");
+        if (!b) return;
+        b.classList.toggle("playing", bgmRunning);
+        b.title = bgmRunning ? "牌桌轻音乐 · 单击暂停" : "牌桌轻音乐 · 单击播放";
+        b.setAttribute("aria-pressed", bgmRunning ? "true" : "false");
+      }
+      // 牌桌音乐球只在抽鬼牌界面出现，别处一律收起；结算页也收起
+      function bgmBallSync() {
+        const b = document.getElementById("musicBall");
+        if (!b) return;
+        const om = document.getElementById("omScreen");
+        const res = document.getElementById("omResult");
+        const inTable = !!(om && om.classList.contains("show"));
+        const onResult = !!(res && res.classList.contains("show"));
+        b.classList.toggle("hide", !inTable || onResult);
+        bgmPaint();
+      }
+      // 进结算页：收球 + 停声（不写回 settings.bgmOn，下一局还照旧能起播）
+      function bgmPauseForResult() {
+        bgmAuto = false;
+        bgmStop();
+        bgmBallSync();
+      }
+
+      // 漂浮球：全屏可拖、位置记住、单击开关音乐
+      (function bindMusicBall() {
+        const ball = document.getElementById("musicBall");
+        const box = document.querySelector(".phone-container");
+        if (!ball || !box) return;
+        const KEY = "rp_ball_pos";
+        let pos = null;
+        try { pos = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { pos = null; }
+        function place() {
+          const w = box.clientWidth || 392, h = box.clientHeight || 800;
+          const bw = ball.offsetWidth || 46, bh = ball.offsetHeight || 46;
+          if (!pos || typeof pos.x !== "number") pos = { x: w - bw - 14, y: h - bh - 96 };
+          pos.x = Math.min(Math.max(6, pos.x), Math.max(6, w - bw - 6));
+          pos.y = Math.min(Math.max(56, pos.y), Math.max(56, h - bh - 14));
+          ball.style.left = pos.x + "px";
+          ball.style.top = pos.y + "px";
+        }
+        function save() {
+          try { localStorage.setItem(KEY, JSON.stringify({ x: Math.round(pos.x), y: Math.round(pos.y) })); } catch (e) {}
+        }
+        let drag = null, moved = false;
+        ball.addEventListener("pointerdown", (e) => {
+          drag = { sx: e.clientX, sy: e.clientY, ox: pos.x, oy: pos.y, id: e.pointerId };
+          moved = false;
+          ball.classList.add("dragging");
+          try { ball.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+        ball.addEventListener("pointermove", (e) => {
+          if (!drag || e.pointerId !== drag.id) return;
+          const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+          if (!moved && Math.sqrt(dx * dx + dy * dy) > 5) moved = true;
+          if (!moved) return;
+          e.preventDefault();
+          pos.x = drag.ox + dx;
+          pos.y = drag.oy + dy;
+          place();
+        });
+        const finish = (e) => {
+          if (!drag || (e && e.pointerId !== drag.id)) return;
+          const didMove = moved;
+          drag = null;
+          ball.classList.remove("dragging");
+          if (didMove) { save(); return; }
+          // 单击 = 开 / 关
+          if (bgmRunning) {
+            bgmAuto = false;
+            settings.bgmOn = false;
+            bgmStop();
+          } else {
+            settings.bgmOn = true;
+            bgmAuto = false;
+            if (bgmCtx && bgmCtx.state === "suspended") bgmCtx.resume();
+            bgmStart();
+          }
+          try { persistAll(); } catch (err) {}
+          bgmPaint();
+        };
+        ball.addEventListener("pointerup", finish);
+        ball.addEventListener("pointercancel", () => { drag = null; ball.classList.remove("dragging"); });
+        window.addEventListener("resize", place);
+        place();
+        bgmPaint();
+        bgmBallSync();
       })();
 
       // 页面加载完成后先跑一次（放在最后，保证上面的函数和 DOM 都就绪）
